@@ -31,6 +31,26 @@ function saveSeen() {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch { /* stockage plein ou privé */ }
 }
 
+/* ---------------------------------------------------------------- Tirage
+   Une question peut tirer au sort une partie de ses données à chaque partie
+   (paires, familles, propositions, énoncé vrai ou faux : voir draw() dans
+   js/types/). On garde la question d'origine dans "base" pour pouvoir
+   refaire un tirage (Rejouer) ou garder le même (À revoir). */
+function prepare(q, redraw) {
+  const base = q.base || q;
+  let inst;
+  if (redraw || !q.base) {
+    const type = getType(base.type);
+    inst = type?.draw ? type.draw({ ...base }) : { ...base };
+    inst.base = base;
+  } else {
+    inst = { ...q };
+  }
+  // un énoncé fixé par le tirage (vrai ou faux inversé) n'est pas remplacé
+  if (!inst.lockShown) inst.shown = pickPrompt(inst);
+  return inst;
+}
+
 /**
  * @param {object} o
  * @param {Array} o.questions   questions (avec quizId)
@@ -38,8 +58,9 @@ function saveSeen() {
  * @param {string} o.title      titre affiché
  * @param {string|null} o.quizId  quiz d'origine (null pour un mélange)
  * @param {object} [o.quiz]     quiz d'origine (couleur, temps par défaut)
+ * @param {boolean} [o.redraw]  false : rejouer exactement les mêmes tirages
  */
-export function startSession({ questions, mode, title, quizId = null, quiz = null, shuffleQuestions = true, source, filters = null }) {
+export function startSession({ questions, mode, title, quizId = null, quiz = null, shuffleQuestions = true, source, filters = null, redraw = true }) {
   current = {
     filters,
     id: Date.now(),
@@ -48,8 +69,8 @@ export function startSession({ questions, mode, title, quizId = null, quiz = nul
     quiz,
     mode,
     source: source || (quizId ? 'quiz' : 'mix'),
-    // copie de chaque question avec l'énoncé tiré au sort pour cette partie
-    questions: (shuffleQuestions ? shuffle(questions) : questions.slice()).map((q) => ({ ...q, shown: pickPrompt(q) })),
+    // copie de chaque question, avec son tirage et l'énoncé choisis pour cette partie
+    questions: (shuffleQuestions ? shuffle(questions) : questions.slice()).map((q) => prepare(q, redraw)),
     index: 0,
     points: 0,
     streak: 0,

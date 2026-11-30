@@ -93,6 +93,8 @@ assets/fonts/         polices (libres : licence OFL, voir les fichiers de licenc
 
 Les commentaires `//` ci-dessus sont là pour l'explication : un vrai fichier JSON n'en accepte pas.
 
+Pour séparer une catégorie en deux, on garde l'`id` de l'ancienne et on ajoute à la nouvelle `"from": "<id de l'ancienne>"` : chez les étudiants qui avaient coché l'ancienne, la nouvelle est cochée aussi. Une catégorie ajoutée plus tard est cochée d'office.
+
 Si une question est mal écrite, elle est ignorée et un bandeau jaune l'indique sur l'accueil ; le détail s'affiche dans la console du navigateur (F12).
 
 ## Les types de questions
@@ -173,6 +175,33 @@ Remarques :
 - `sort` : on glisse les étiquettes à la souris ou au doigt, ou on touche une étiquette puis sa zone (au clavier : chiffres 1 à 5). Entre 4 et 24 étiquettes.
 - QCM à plusieurs réponses : le nombre de bonnes réponses s'affiche au-dessus des propositions.
 
+### Questions tirées au sort
+
+Pour qu'une question ne revienne pas toujours identique, elle peut contenir une **réserve** dans laquelle chaque partie tire au hasard. C'est toujours la même question (même identifiant, mêmes records) : seul le contenu affiché change.
+
+```json
+{ "type": "choice", "prompt": "Ramipril : quels effets indésirables ?",
+  "options": ["Toux sèche", "Hypotension", "Hyperkaliémie", "Hypokaliémie", "Bradycardie", "Œdèmes des chevilles"],
+  "answer": [0, 1, 2], "pick": 4, "correct": [1, 3] }
+{ "type": "choice", "prompt": "Lequel de ces médicaments est un antiviral ?",
+  "options": ["Oseltamivir", "Aciclovir", "Fluconazole", "Amoxicilline", "Nystatine"],
+  "answer": [0, 1], "pick": 4, "correct": 1 }
+{ "type": "truefalse", "prompt": "Le furosémide expose à une hypokaliémie.", "answer": true,
+  "opposites": ["Le furosémide expose à une hyperkaliémie."] }
+{ "type": "match", "pairs": [["Ramipril", "IEC"], ["Périndopril", "IEC"], ["Losartan", "ARA II"], …], "pick": 4 }
+{ "type": "sort", "groups": [ … 5 familles … ], "pick": { "groups": 3, "items": [2, 3] } }
+{ "type": "suffix", "words": ["Ramipril", "Périndopril", "Énalapril", "Captopril", "Lisinopril"], "suffix": "pril", "pick": 4 }
+```
+
+- `choice` : `pick` = nombre de propositions affichées (2 à 6), tirées parmi `options` (qui peut alors en contenir plus de 6). `correct` = nombre de bonnes réponses parmi elles : un nombre, ou `[min, max]`. Avec `"correct": 1`, c'est un QCM à une seule réponse dont la bonne change à chaque partie. Sans `correct`, il y a au moins une bonne réponse et au moins un piège.
+- `truefalse` : `opposites` = des énoncés sur le même point mais de vérité contraire. Une partie sur deux, l'un d'eux remplace l'énoncé et la réponse s'inverse. L'explication (`explain`) doit donc convenir aux deux cas : ne pas la commencer par « Vrai » ou « Faux ».
+- `match` : `pick` = nombre de paires affichées. Un même élément peut figurer dans plusieurs paires de la réserve (plusieurs IEC pour « IEC ») : le tirage ne montre jamais deux paires qui se disputent la même case.
+- `sort` : `pick.groups` = nombre de familles affichées, `pick.items` = nombre d'étiquettes par famille (un nombre, ou `[min, max]` pour que le compte ne trahisse pas la dernière).
+- `suffix` : `pick` = nombre de noms affichés.
+- « Rejouer » refait un tirage ; « À revoir » remontre exactement ce qui a été raté.
+
+Pour que la bonne réponse ne se repère pas d'elle-même, les pièges doivent être plausibles (des effets indésirables d'autres médicaments, pas des propositions hors sujet) et d'une longueur comparable aux bonnes réponses : on met le détail dans `explain` plutôt que dans la proposition.
+
 ### Questions sur image
 
 Les positions sont en **pourcentage** de l'image (0 à 100, depuis le coin haut gauche), donc elles restent justes quelle que soit la taille de l'écran.
@@ -227,7 +256,7 @@ Chacun a ses couleurs (`css/themes.css` ou `css/themes/<thème>.css`), parfois u
 
 Pour ajouter un thème : copier un fichier de `css/themes/` et le lier dans `index.html`, ajouter le thème dans la liste `THEMES` de `js/ui.js`, et un pack de sons du même nom dans `js/sons.js`.
 
-Musiques : Warfare et Scarlet (fichiers fournis), David (Hava Nagila, enregistrement du domaine public venant de Wikimedia Commons), Grunge et Bazaar (composées par le navigateur).
+Musiques : Warfare, Scarlet et David (fichiers fournis ; pour David, Hava Nagila), Grunge et Bazaar (composées par le navigateur).
 
 Dans Réglages, **Bruitages** et **Musique** se coupent séparément. Le bouton haut-parleur en haut coupe les deux, puis rétablit les réglages d'avant. Chaque thème musical a son `assets/audio/<thème>/pistes.json`.
 
@@ -297,4 +326,4 @@ Le nombre de questions disponibles s'affiche à chaque choix, et les réglages s
 
 Rayon **Semestre 3** : Pharmacologie (UE 2.11), Processus obstructifs (UE 2.8), Processus infectieux (UE 2.5 : fiches de révision du partiel, IAS, hygiène et isolements, sepsis, bilan bio, méningite, TVP, appendicite), Soins éducatifs et préventifs (UE 4.6, en construction : éducation thérapeutique pour l'instant). Rayon **Spécialisées** : Valeurs normales et Calculs de doses.
 
-La boîte Pharmacologie reprend la fiche de révision pharmaco S3 (anticoagulants, anti-infectieux, cardio, asthme et BPCO, digestif, anti-inflammatoires, urologie, vaccins). Quelques questions vont au-delà de la fiche (statines, antifongiques, types de vaccins) : elles portent `"src": "complement"`. Les questions ont été rédigées à partir des repères usuels de la formation (référentiel 2009, numéros d'UE indicatifs). Elles doivent être relues par des étudiants ou des formateurs avant une diffusion large : certaines valeurs varient selon les laboratoires et les protocoles des services.
+La boîte Pharmacologie (313 questions) reprend la fiche de révision pharmaco S3 (anticoagulants, antibiotiques, antiviraux et antifongiques, cardio, asthme et BPCO, digestif, anti-inflammatoires, urologie, vaccins), avec une large part sur les effets indésirables et la surveillance. 186 questions tirent leurs médicaments, leurs familles ou leurs propositions au sort à chaque partie. Les questions ajoutées le 30/11/2026 ont un `id` en `ph2-<catégorie>-NN`. Quelques questions vont au-delà de la fiche (statines, antifongiques, antiparasitaires, types de vaccins, relais héparine-AVK) : elles portent `"src": "complement"`. Les questions ont été rédigées à partir des repères usuels de la formation (référentiel 2009, numéros d'UE indicatifs). Elles doivent être relues par des étudiants ou des formateurs avant une diffusion large : certaines valeurs varient selon les laboratoires et les protocoles des services.

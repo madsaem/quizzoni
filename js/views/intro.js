@@ -35,6 +35,15 @@ export function renderIntro(root, id) {
   /* ---------------------------------------------------- État des réglages */
   let mode = store.settings().lastMode || 'entrainement';
   let selCats = new Set(cats ? (prefs.cats || cats.map((c) => c.id)).filter((cid) => cats.some((c) => c.id === cid)) : []);
+  // catégorie apparue depuis le dernier passage : cochée d'office, ou comme la
+  // catégorie dont elle est issue ("from") quand une catégorie a été séparée en deux
+  if (cats && prefs.cats) {
+    const known = Array.isArray(prefs.knownCats) ? new Set(prefs.knownCats) : null;
+    cats.forEach((c) => {
+      const isNew = known ? !known.has(c.id) : (c.from && !prefs.cats.includes(c.id));
+      if (isNew && (!c.from || selCats.has(c.from))) selCats.add(c.id);
+    });
+  }
   if (cats && !selCats.size) selCats = new Set(cats.map((c) => c.id));
   let level = [0, 1, 2, 3].includes(prefs.level) ? prefs.level : 0;
   let count = prefs.count ?? (quiz.questions.length > 15 ? 10 : 0);
@@ -285,7 +294,7 @@ export function renderIntro(root, id) {
     if (!n) return;
     const questions = n < p.length ? sample(p, n) : p;
     store.setSetting('lastMode', mode);
-    store.setQuizPrefs(quiz.id, { cats: [...selCats], level, count, types: [...selTypes] });
+    store.setQuizPrefs(quiz.id, { cats: [...selCats], knownCats: cats ? cats.map((c) => c.id) : undefined, level, count, types: [...selTypes] });
     startSession({
       questions,
       mode,

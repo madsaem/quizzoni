@@ -48,7 +48,8 @@ export function renderResults(root) {
     location.hash = '#/play';
   };
   const replayMissed = () => {
-    startSession({ questions: missed.map((it) => it.q), mode: 'entrainement', title: `${r.title} : à revoir`, source: 'mistakes' });
+    // à revoir : les mêmes médicaments et propositions que ceux qui ont été ratés
+    startSession({ questions: missed.map((it) => it.q), mode: 'entrainement', title: `${r.title} : à revoir`, source: 'mistakes', redraw: false });
     sound.play('whoosh');
     location.hash = '#/play';
   };

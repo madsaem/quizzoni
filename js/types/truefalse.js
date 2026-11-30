@@ -1,15 +1,30 @@
 // Vrai ou faux.
 // { "type": "truefalse", "prompt": "...", "answer": true }
+// Tirage (facultatif) : "opposites" = des énoncés sur le même point, de vérité contraire.
+// Une partie sur deux, l'un d'eux remplace l'énoncé et la réponse s'inverse :
+// on ne peut plus retenir « celle-là, c'est vrai ». "explain" doit convenir aux deux.
+// { "prompt": "Le furosémide expose à une hypokaliémie.", "answer": true,
+//   "opposites": ["Le furosémide expose à une hyperkaliémie."] }
 import { h, md } from '../utils.js';
 import { icon } from '../icons.js';
 import { markTile } from './choice.js';
+import { oneOf } from '../tirage.js';
 
 export default {
   label: 'Vrai ou faux',
   time: 15,
 
   validate(q) {
-    return typeof q.answer === 'boolean' ? null : '"answer" doit valoir true (vrai) ou false (faux)';
+    if (typeof q.answer !== 'boolean') return '"answer" doit valoir true (vrai) ou false (faux)';
+    if (q.opposites != null && (!Array.isArray(q.opposites) || !q.opposites.length || q.opposites.some((s) => typeof s !== 'string' || !s.trim()))) {
+      return '"opposites" doit être une liste d\'énoncés';
+    }
+    return null;
+  },
+
+  draw(q) {
+    if (!q.opposites?.length || Math.random() < 0.5) return q;
+    return { ...q, answer: !q.answer, shown: oneOf(q.opposites), lockShown: true };
   },
 
   mount(q, api) {

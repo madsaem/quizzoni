@@ -1,8 +1,29 @@
 // QCM : 2 à 6 propositions, une ou plusieurs bonnes réponses.
 // { "type": "choice", "prompt": "...", "options": ["A", "B", "C"], "answer": 0 }
 // Plusieurs bonnes réponses : "answer": [0, 2]
-import { h, md, shuffle } from '../utils.js';
+//
+// Tirage (facultatif) : "options" devient une réserve, et chaque partie en montre "pick".
+//   "pick": 4          nombre de propositions affichées (2 à 6)
+//   "correct": 1       combien de bonnes réponses parmi elles : un nombre, ou [min, max].
+//                      "correct": 1 avec plusieurs bonnes réponses dans "answer" donne
+//                      un QCM à une seule réponse dont la bonne change à chaque partie.
+//                      Sans "correct" : entre 1 et toutes, en gardant au moins un piège.
+import { h, md, shuffle, sample } from '../utils.js';
 import { icon, ANSWER_SYMBOLS } from '../icons.js';
+import { randInt, spanOf, checkPick } from '../tirage.js';
+
+const goodOf = (q) => (Array.isArray(q.answer) ? q.answer : [q.answer]);
+
+/** Nombre de bonnes réponses possibles à l'affichage, d'après la réserve. */
+function correctSpan(q) {
+  const nGood = new Set(goodOf(q)).size;
+  const nBad = q.options.length - nGood;
+  const want = q.correct == null
+    ? (Array.isArray(q.answer) ? [1, Math.min(nGood, q.pick - 1)] : [1, 1])
+    : spanOf(q.correct);
+  if (!want) return null;
+  return [Math.max(want[0], q.pick - nBad), Math.min(want[1], nGood)];
+}
 
 export function answerTile({ index, colorIndex, text, html, keyHint, onClick, pressed }) {
   const btn = h('button', {
@@ -31,12 +52,34 @@ export default {
 
   validate(q) {
     if (!Array.isArray(q.options) || q.options.length < 2) return 'il faut au moins 2 "options"';
-    if (q.options.length > 6) return '6 "options" maximum';
-    const ans = Array.isArray(q.answer) ? q.answer : [q.answer];
+    if (q.pick == null && q.options.length > 6) return '6 "options" maximum (ou ajouter "pick" pour en tirer quelques-unes)';
+    const ans = goodOf(q);
     if (!ans.length || ans.some((i) => !Number.isInteger(i) || i < 0 || i >= q.options.length)) {
       return '"answer" doit être le numéro (à partir de 0) d\'une option, ou une liste de numéros';
     }
+    if (new Set(q.options).size !== q.options.length) return 'deux "options" sont identiques';
+    if (q.pick != null) {
+      const err = checkPick(q.pick, 2, Math.min(6, q.options.length), 'propositions affichées');
+      if (err) return err;
+      if (q.correct != null && !spanOf(q.correct)) return '"correct" doit être un nombre ou [min, max]';
+      const span = correctSpan(q);
+      if (!span || span[0] > span[1] || span[0] < 1) return 'la réserve ne permet pas ce tirage (pas assez de bonnes réponses ou de pièges)';
+    }
     return null;
+  },
+
+  /** Tirage des propositions affichées pour cette partie. */
+  draw(q) {
+    if (q.pick == null) return q;
+    const good = new Set(goodOf(q));
+    const all = q.options.map((_, i) => i);
+    const [lo, hi] = correctSpan(q);
+    const n = randInt(lo, hi);
+    const chosen = [...sample(all.filter((i) => good.has(i)), n), ...sample(all.filter((i) => !good.has(i)), q.pick - n)];
+    if (q.shuffle === false) chosen.sort((a, b) => a - b);
+    const answer = chosen.map((i, k) => (good.has(i) ? k : -1)).filter((k) => k >= 0);
+    const single = !Array.isArray(q.answer) || q.correct === 1;
+    return { ...q, options: chosen.map((i) => q.options[i]), answer: single ? answer[0] : answer };
   },
 
   // plusieurs bonnes réponses : le nombre est affiché en grand au-dessus des propositions

@@ -3,7 +3,13 @@
 //   "groups": [ { "name": "IEC", "items": ["Ramipril", "Périndopril"] },
 //               { "name": "Sartans", "items": ["Losartan", "Valsartan"] } ] }
 // On glisse les étiquettes (souris ou doigt), ou on touche une étiquette puis sa zone.
-import { h, md, shuffle, clamp } from '../utils.js';
+//
+// Tirage (facultatif) : "pick": { "groups": 3, "items": [2, 3] }
+// → chaque partie montre 3 familles tirées au hasard, et 2 ou 3 étiquettes de chacune
+//   ("items" : un nombre, ou [min, max] pour que le compte ne trahisse pas la dernière).
+//   Les familles et leurs "items" peuvent alors être plus nombreux (réserve).
+import { h, md, shuffle, sample, clamp } from '../utils.js';
+import { randInt, spanOf } from '../tirage.js';
 
 const ZONE_COLORS = [['--c2', '--c2-ink'], ['--c5', '--c5-ink'], ['--c4', '--c4-ink'], ['--c6', '--c6-ink'], ['--c1', '--c1-ink']];
 const allItems = (q) => q.groups.flatMap((g, gi) => g.items.map((text) => ({ text, group: gi })));
@@ -15,12 +21,32 @@ export default {
 
   validate(q) {
     if (!Array.isArray(q.groups) || q.groups.length < 2) return 'il faut au moins 2 "groups"';
-    if (q.groups.length > 5) return '5 "groups" maximum';
     if (q.groups.some((g) => !g || !g.name || !Array.isArray(g.items) || !g.items.length)) return 'chaque groupe doit avoir un "name" et des "items"';
     const items = allItems(q).map((it) => it.text);
     if (new Set(items).size !== items.length) return 'une étiquette apparaît deux fois';
+    if (q.pick != null) {
+      const g = q.pick?.groups ?? q.groups.length;
+      const span = spanOf(q.pick?.items);
+      if (!Number.isInteger(g) || g < 2 || g > Math.min(5, q.groups.length)) return `"pick.groups" doit être un nombre entre 2 et ${Math.min(5, q.groups.length)}`;
+      if (!span || span[0] < 1) return '"pick.items" doit être un nombre ou [min, max]';
+      if (q.groups.some((gr) => gr.items.length < span[0])) return `chaque groupe doit avoir au moins ${span[0]} "items"`;
+      if (g * span[0] < 4 || g * span[1] > 24) return 'le tirage doit montrer entre 4 et 24 étiquettes';
+      return null;
+    }
+    if (q.groups.length > 5) return '5 "groups" maximum (ou ajouter "pick" pour en tirer quelques-uns)';
     if (items.length < 4 || items.length > 24) return 'entre 4 et 24 étiquettes';
     return null;
+  },
+
+  draw(q) {
+    if (q.pick == null) return q;
+    const [lo, hi] = spanOf(q.pick.items);
+    const idx = sample(q.groups.map((_, i) => i), q.pick.groups ?? q.groups.length).sort((a, b) => a - b);
+    const groups = idx.map((i) => {
+      const g = q.groups[i];
+      return { ...g, items: sample(g.items, randInt(lo, Math.min(hi, g.items.length))) };
+    });
+    return { ...q, groups };
   },
 
   hint() { return 'Glisse chaque étiquette dans sa zone, ou touche l\'étiquette puis la zone'; },

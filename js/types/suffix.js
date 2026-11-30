@@ -4,7 +4,9 @@
 //   "words": ["Ramipril", "Périndopril", "Énalapril", "Captopril", "Lisinopril"],
 //   "suffix": "pril" }
 // Facultatif : "answers": ["…"] pour accepter d'autres écritures du suffixe.
-import { h, normalize, levenshtein } from '../utils.js';
+// Tirage (facultatif) : "pick": 4 → chaque partie montre 4 noms tirés dans "words".
+import { h, normalize, levenshtein, sample } from '../utils.js';
+import { checkPick } from '../tirage.js';
 
 /** "-Pril " → "pril" */
 const clean = (str) => normalize(str).replace(/[\s-]/g, '');
@@ -19,7 +21,12 @@ export default {
     if (!Array.isArray(q.words) || q.words.length < 2) return 'il faut au moins 2 "words"';
     const bad = q.words.find((w) => typeof w !== 'string' || !clean(w).endsWith(clean(q.suffix)) || w.length <= q.suffix.length);
     if (bad) return `« ${bad} » ne se termine pas par « ${q.suffix} »`;
+    if (q.pick != null) return checkPick(q.pick, 2, q.words.length, 'noms affichés');
     return null;
+  },
+
+  draw(q) {
+    return q.pick == null ? q : { ...q, words: sample(q.words, q.pick) };
   },
 
   hint() { return 'Écris la fin commune : elle complète tous les noms'; },
