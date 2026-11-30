@@ -95,7 +95,6 @@ html[data-theme="bazaar"] { background: #E8CFA0; }
   background-position: 0 0, 0 0;
   box-shadow: inset 0 0 0 2px rgba(106, 69, 36, .35), 0 14px 30px rgba(80, 45, 10, .2);
 }
-[data-theme="bazaar"] .dialog { overflow: hidden; }
 [data-theme="bazaar"] .topbar { background: rgba(232, 207, 160, .86); border-bottom: 3px solid #1D7A80; }
 [data-theme="bazaar"] .dialog::backdrop { background: rgba(60, 30, 5, .4); }
 [data-theme="bazaar"] .cross3d__layer { background: #1D7A80; }
