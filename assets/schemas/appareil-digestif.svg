@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="620" viewBox="0 0 440 620" role="img" aria-label="Schéma de l'appareil digestif, tête de profil et abdomen vu de face, sans légende">
+  <rect width="440" height="620" fill="#FFFFFF"/>
+
+  <!-- silhouette du tronc -->
+  <path d="M214 104 L262 104 C262 124 270 136 300 142 C350 150 392 160 404 196 C412 222 410 300 404 360 C400 400 404 440 414 480 C424 520 420 560 404 620 L36 620 C20 560 16 520 26 480 C36 440 40 400 36 360 C30 300 28 222 36 196 C48 160 90 150 140 142 C170 136 214 124 214 104 Z" fill="#F7EFE8"/>
+  <!-- tête de profil : cavité buccale, langue, pharynx -->
+  <path d="M218 112 L216 100 C208 96 198 96 192 95 C184 92 181 86 182 78 L178 74 L183 70 L178 66 L181 61 C177 59 172 58 169 55 C175 48 181 41 184 34 C189 16 208 4 236 4 C268 4 290 22 290 48 C290 72 276 86 258 96 L256 112 Z" fill="#F9DCC4" stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M183 66 C196 60 214 57 228 58 L228 44 C232 36 242 36 246 42 L246 114 L230 114 L230 86 C214 86 196 80 183 74 Z" fill="#F28B9B" stroke="#1B2550" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M188 75 C194 65 212 63 226 68 C230 72 230 80 229 84 C214 84 200 80 188 77 Z" fill="#D9545F" stroke="#1B2550" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- foie -->
+  <path d="M56 236 C54 210 84 194 132 192 C172 190 210 194 228 200 C238 204 240 214 232 220 C202 246 170 272 136 288 C106 302 74 300 62 284 C56 272 56 252 56 236 Z" fill="#A9443A" stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- vésicule biliaire -->
+  <path d="M150 266 C160 262 172 266 176 276 C182 292 180 312 168 318 C156 322 148 310 148 296 C148 284 146 272 150 266 Z" fill="#4FAF5A" stroke="#1B2550" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- intestin grêle : jéjunum et iléon (le jéjunum sort de derrière le pancréas), puis duodénum -->
+  <g fill="none" stroke-linejoin="round">
+    <path d="M300 350 L300 452 L140 452 C124 452 124 476 140 476 L318 476 C334 476 334 500 318 500 L150 500 C130 500 120 506 106 514" stroke="#1B2550" stroke-width="22"/>
+    <path d="M300 350 L300 452 L140 452 C124 452 124 476 140 476 L318 476 C334 476 334 500 318 500 L150 500 C130 500 120 506 106 514" stroke="#F9B8C6" stroke-width="17"/>
+    <path d="M210 314 C188 312 172 318 168 334 L168 370 C168 388 180 394 198 394 L240 394 C256 394 264 388 264 374 L264 350" stroke="#1B2550" stroke-width="22"/>
+    <path d="M210 314 C188 312 172 318 168 334 L168 370 C168 388 180 394 198 394 L240 394 C256 394 264 388 264 374 L264 350" stroke="#F28DA9" stroke-width="17"/>
+  </g>
+
+  <!-- pancréas : tête dans le cadre duodénal, corps et queue derrière l'estomac -->
+  <path d="M184 344 C182 332 194 327 208 328 C230 330 250 336 280 337 C306 338 330 330 346 326 C356 324 360 334 352 340 C334 354 304 360 274 360 C262 360 256 362 252 368 C246 378 230 381 212 380 C194 379 186 362 184 344 Z" fill="#F2D57E" stroke="#1B2550" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- estomac -->
+  <path d="M244 232 C250 220 258 212 270 206 C296 196 334 204 348 232 C360 256 356 296 340 316 C324 334 292 340 262 334 C244 331 228 328 214 324 L214 304 C228 304 246 300 254 288 C262 276 258 252 244 232 Z" fill="#F4A261" stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="207" y="302" width="9" height="24" rx="2" fill="#D9822B" stroke="#1B2550" stroke-width="2"/>
+
+  <!-- œsophage -->
+  <path d="M238 108 C238 150 246 190 254 228" stroke="#1B2550" stroke-width="20" fill="none"/>
+  <path d="M238 108 C238 150 246 190 254 228" stroke="#E76F51" stroke-width="15" fill="none"/>
+
+  <!-- appendice (sous le cæcum) -->
+  <path d="M100 556 C102 570 108 582 120 588" stroke="#1B2550" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M100 556 C102 570 108 582 120 588" stroke="#9F84E0" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+  <!-- côlon : cæcum, ascendant, transverse, descendant, sigmoïde -->
+  <g fill="none" stroke-linejoin="round">
+    <path d="M88 520 V440 C88 424 96 416 112 414 C170 410 300 426 346 410 C360 404 374 398 374 414 V500 C374 532 360 552 334 552 C306 552 296 530 272 532 C252 534 242 544 242 556 V566" stroke="#1B2550" stroke-width="38"/>
+    <path d="M88 520 V440 C88 424 96 416 112 414 C170 410 300 426 346 410 C360 404 374 398 374 414 V500 C374 532 360 552 334 552 C306 552 296 530 272 532 C252 534 242 544 242 556 V566" stroke="#B79CE8" stroke-width="32"/>
+    <path d="M88 509 V440 C88 424 96 416 112 414 C170 410 300 426 346 410 C360 404 374 398 374 414 V500 C374 532 360 552 334 552 C306 552 296 530 272 532 C258 533 250 542 246 552" stroke="#9A7FD6" stroke-width="32" stroke-dasharray="2.5 15"/>
+  </g>
+
+  <!-- cæcum : poche au bas du côlon ascendant -->
+  <path d="M70.5 512 V542 C70.5 558 80 567 92 567 C106 567 113 557 113 542 C113 530 108 520 105.5 512 Z" fill="#B79CE8"/>
+  <path d="M70.5 512 V542 C70.5 558 80 567 92 567 C106 567 113 557 113 542 C113 530 108 520 105.5 512" fill="none" stroke="#1B2550" stroke-width="3"/>
+  <!-- rectum et anus -->
+  <path d="M222 562 L262 562 C267 576 265 588 255 597 L229 597 C219 588 217 576 222 562 Z" fill="#7A5BC0" stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M235 595 V608 H249 V595" fill="#7A5BC0" stroke="#1B2550" stroke-width="2"/>
+  <rect x="231" y="599" width="22" height="7" rx="3" fill="#C25B4E" stroke="#1B2550" stroke-width="1.8"/>
+  <ellipse cx="242" cy="610" rx="9" ry="3.5" fill="#5A2430" stroke="#1B2550" stroke-width="2"/>
+</svg>

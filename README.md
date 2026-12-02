@@ -93,7 +93,9 @@ assets/fonts/         polices (libres : licence OFL, voir les fichiers de licenc
 
 Les commentaires `//` ci-dessus sont là pour l'explication : un vrai fichier JSON n'en accepte pas.
 
-Pour séparer une catégorie en deux, on garde l'`id` de l'ancienne et on ajoute à la nouvelle `"from": "<id de l'ancienne>"` : chez les étudiants qui avaient coché l'ancienne, la nouvelle est cochée aussi. Une catégorie ajoutée plus tard est cochée d'office.
+Quand une boîte est entièrement réorganisée (catégories refaites), on change son champ `"rev"` (par exemple `"rev": "2026-12-02"`) : chez les étudiants, les filtres de catégories et de types de cette boîte repartent sur « tout coché » ; la difficulté et le nombre de questions restent mémorisés.
+
+Pour séparer une catégorie en deux, on garde l'`id` de l'ancienne et on ajoute à la nouvelle `"from": "<id de l'ancienne>"` : chez les étudiants qui avaient coché l'ancienne, la nouvelle est cochée aussi. Une catégorie ajoutée plus tard est cochée d'office ; on lui met `"added": "<date>"` pour que ce soit vrai aussi chez ceux dont les réglages datent d'avant le 30/11/2026.
 
 Si une question est mal écrite, elle est ignorée et un bandeau jaune l'indique sur l'accueil ; le détail s'affiche dans la console du navigateur (F12).
 
@@ -324,6 +326,8 @@ Le nombre de questions disponibles s'affiche à chaque choix, et les réglages s
 
 ## Contenu
 
-Rayon **Semestre 3** : Pharmacologie (UE 2.11), Processus obstructifs (UE 2.8), Processus infectieux (UE 2.5 : fiches de révision du partiel, IAS, hygiène et isolements, sepsis, bilan bio, méningite, TVP, appendicite), Soins éducatifs et préventifs (UE 4.6, en construction : éducation thérapeutique pour l'instant). Rayon **Spécialisées** : Valeurs normales et Calculs de doses.
+Rayon **Semestre 3** : Pharmacologie (UE 2.11), Processus obstructifs (UE 2.8), Processus infectieux (UE 2.5), Soins éducatifs et préventifs (UE 4.6, en construction : éducation thérapeutique pour l'instant). Rayon **Spécialisées** : Valeurs normales et Calculs de doses.
+
+La boîte Processus infectieux (UE 2.5) a été reconstruite le 02/12/2026 (526 questions, les anciennes ont été retirées) et suit les cours : fac de M. Poli (fièvre et examens, tuberculose) et de Mme Falchi (virus et infections virales, grippe et virus respiratoires, inflammation), puis IFSI : précautions standard et isolements, IAS et ISO, schémas du cœur, des poumons et de l'appareil digestif (`assets/schemas/coeur-anatomie.svg`, `poumons.svg`, `appareil-digestif.svg`), et une catégorie par pathologie au niveau de la synthèse du cours (définition, causes, complications majeures, examens et pourquoi, surveillance, traitement et pourquoi). Les identifiants sont en `25-<catégorie>-NN`. Les fiches de synthèse en PDF correspondantes sont sur le Mac, dans `Bureau/2.5/Fiches de synthèse`.
 
 La boîte Pharmacologie (313 questions) reprend la fiche de révision pharmaco S3 (anticoagulants, antibiotiques, antiviraux et antifongiques, cardio, asthme et BPCO, digestif, anti-inflammatoires, urologie, vaccins), avec une large part sur les effets indésirables et la surveillance. 186 questions tirent leurs médicaments, leurs familles ou leurs propositions au sort à chaque partie. Les questions ajoutées le 30/11/2026 ont un `id` en `ph2-<catégorie>-NN`. Quelques questions vont au-delà de la fiche (statines, antifongiques, antiparasitaires, types de vaccins, relais héparine-AVK) : elles portent `"src": "complement"`. Les questions ont été rédigées à partir des repères usuels de la formation (référentiel 2009, numéros d'UE indicatifs). Elles doivent être relues par des étudiants ou des formateurs avant une diffusion large : certaines valeurs varient selon les laboratoires et les protocoles des services.

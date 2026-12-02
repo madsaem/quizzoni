@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="484" height="550" viewBox="0 0 440 500" role="img" aria-label="Schéma du cœur en coupe vu de face, avec les gros vaisseaux, sans légende">
+  <rect width="440" height="500" fill="#FFFFFF"/>
+
+  <!-- aorte descendante : passe derrière le cœur -->
+  <g fill="none" stroke-linecap="butt">
+    <path d="M352 80 V250" stroke="#1B2550" stroke-width="38"/>
+    <path d="M352 80 V250" stroke="#E04B55" stroke-width="32"/>
+  </g>
+
+  <!-- myocarde -->
+  <path d="M100 198 C130 192 160 194 176 200 L268 200 C290 188 350 184 378 196 C396 206 402 236 400 270 C398 310 390 350 376 386 C360 428 336 462 314 484 C306 492 294 492 286 486 C230 456 166 420 132 384 C118 368 108 354 102 342 L66 342 C54 328 46 304 46 276 C46 246 62 212 100 198 Z" fill="#F2C4B8" stroke="#1B2550" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- cavités : sang pauvre en O2 en bleu (cœur droit, à gauche de l'image), riche en O2 en rouge -->
+  <g stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M100 210 C128 204 156 206 166 218 C174 232 173 270 170 298 L112 304 C106 310 101 324 99 340 L69 340 C62 322 59 298 60 270 C61 240 76 214 100 210 Z" fill="#8FB2F5"/>
+    <path d="M182 214 L212 214 C212 256 214 300 224 340 C236 382 254 420 280 456 C282 462 276 466 270 462 C226 440 176 406 148 380 C130 362 118 342 116 324 L116 318 L176 312 C179 294 181 258 182 214 Z" fill="#8FB2F5"/>
+    <path d="M288 208 C304 200 356 198 370 208 C382 218 386 244 382 268 C380 282 370 290 356 290 L292 290 C282 290 276 284 274 274 C270 252 272 222 288 208 Z" fill="#F48B8E"/>
+    <path d="M228 214 L258 214 C258 248 262 276 272 296 L346 300 C362 302 372 320 372 348 C370 390 348 430 312 462 C305 468 298 468 294 462 C274 432 258 390 248 342 C238 298 230 256 228 214 Z" fill="#F48B8E"/>
+  </g>
+
+  <!-- piliers et cordages -->
+  <g fill="#F2C4B8" stroke="#1B2550" stroke-width="2" stroke-linejoin="round">
+    <path d="M148 388 C150 378 157 371 163 372 C170 373 174 382 176 398 Z"/>
+    <path d="M326 436 C322 424 326 412 334 410 C342 410 347 418 346 428 Z"/>
+  </g>
+  <path d="M138 356 L157 374 M153 352 L166 373 M311 344 L330 414 M327 346 L338 412" stroke="#1B2550" stroke-width="1.4" fill="none"/>
+
+  <!-- orifices auriculo-ventriculaires -->
+  <path d="M124 301.3 L164 297.1 L164 314.7 L124 318.7 Z" fill="#8FB2F5"/>
+  <path d="M294 288 L342 288 L342 301.5 L294 298 Z" fill="#F48B8E"/>
+
+  <g fill="none" stroke-linejoin="round" stroke-linecap="butt">
+    <!-- branches de la crosse de l'aorte -->
+    <path d="M266 8 V62 M298 6 V50 M330 8 V62" stroke="#1B2550" stroke-width="16"/>
+    <path d="M266 8 V62 M298 6 V50 M330 8 V62" stroke="#E04B55" stroke-width="10"/>
+    <!-- veines pulmonaires droites : passent derrière la veine cave supérieure -->
+    <path d="M14 150 H118 M14 174 H118" stroke="#1B2550" stroke-width="20"/>
+    <path d="M14 150 H118 M14 174 H118" stroke="#E04B55" stroke-width="14"/>
+    <!-- tronc pulmonaire et artères pulmonaires droite et gauche -->
+    <path d="M197 134 C197 114 188 106 172 106 H34 M197 134 C197 114 206 106 222 106 H412" stroke="#1B2550" stroke-width="30"/>
+    <path d="M197 216 V122" stroke="#1B2550" stroke-width="38"/>
+    <path d="M197 134 C197 114 188 106 172 106 H34 M197 134 C197 114 206 106 222 106 H412" stroke="#4F7FE0" stroke-width="24"/>
+    <path d="M197 216 V122" stroke="#4F7FE0" stroke-width="32"/>
+    <!-- aorte ascendante et crosse (devant l'artère pulmonaire gauche) -->
+    <path d="M243 216 V96 C243 62 268 44 298 44 C326 44 352 58 352 82 V86" stroke="#1B2550" stroke-width="38"/>
+    <path d="M243 216 V96 C243 62 268 44 298 44 C326 44 352 58 352 82 V90" stroke="#E04B55" stroke-width="32"/>
+    <!-- veines caves -->
+    <path d="M112 14 V212 M84 486 V338" stroke="#1B2550" stroke-width="34"/>
+    <path d="M112 14 V212 M84 486 V338" stroke="#4F7FE0" stroke-width="28"/>
+    <!-- veines pulmonaires gauches -->
+    <path d="M428 222 H377 M428 254 H382" stroke="#1B2550" stroke-width="20"/>
+    <path d="M428 222 H377 M428 254 H382" stroke="#E04B55" stroke-width="14"/>
+  </g>
+
+  <!-- extrémités coupées des vaisseaux -->
+  <g fill="#1B2550" opacity=".55">
+    <ellipse cx="112" cy="15" rx="14" ry="3.5"/>
+    <ellipse cx="84" cy="485" rx="14" ry="3.5"/>
+    <ellipse cx="35" cy="106" rx="3.5" ry="12"/>
+    <ellipse cx="411" cy="106" rx="3.5" ry="12"/>
+    <ellipse cx="15" cy="150" rx="3" ry="7"/>
+    <ellipse cx="15" cy="174" rx="3" ry="7"/>
+    <ellipse cx="427" cy="222" rx="3" ry="7"/>
+    <ellipse cx="427" cy="254" rx="3" ry="7"/>
+    <ellipse cx="266" cy="9" rx="5" ry="2"/>
+    <ellipse cx="298" cy="7" rx="5" ry="2"/>
+    <ellipse cx="330" cy="9" rx="5" ry="2"/>
+  </g>
+
+  <!-- valves auriculo-ventriculaires : tricuspide (cœur droit) et mitrale (cœur gauche) -->
+  <g fill="#FFD43B" stroke="#1B2550" stroke-width="2" stroke-linejoin="round">
+    <path d="M124 316 L131 316 L141 354 L135 357 Z"/>
+    <path d="M166 312 L160 313 L150 351 L156 353 Z"/>
+    <path d="M294 293 L301 293 L313 342 L306 345 Z"/>
+    <path d="M342 296 L346 303 L330 346 L324 343 Z"/>
+  </g>
+  <!-- valves sigmoïdes : pulmonaire et aortique -->
+  <g fill="#FFD43B" stroke="#1B2550" stroke-width="2" stroke-linejoin="round">
+    <path d="M182 215 C184 236 195 236 197 215 C199 236 210 236 212 215 Z"/>
+    <path d="M228 215 C230 236 241 236 243 215 C245 236 256 236 258 215 Z"/>
+  </g>
+</svg>

@@ -30,17 +30,22 @@ export function renderIntro(root, id) {
   store.markSeen(quiz.id);
   const prog = store.progressFor(quiz.id);
   const cats = quiz.categories || null;
-  const prefs = store.quizPrefs(quiz.id) || {};
+  const savedPrefs = store.quizPrefs(quiz.id) || {};
+  // boîte réorganisée ("rev" a changé depuis le dernier passage) : les anciennes
+  // catégories et anciens types ne veulent plus rien dire, on repart de tout coché
+  const prefs = quiz.rev && savedPrefs.rev !== quiz.rev ? { level: savedPrefs.level, count: savedPrefs.count } : savedPrefs;
 
   /* ---------------------------------------------------- État des réglages */
   let mode = store.settings().lastMode || 'entrainement';
   let selCats = new Set(cats ? (prefs.cats || cats.map((c) => c.id)).filter((cid) => cats.some((c) => c.id === cid)) : []);
   // catégorie apparue depuis le dernier passage : cochée d'office, ou comme la
-  // catégorie dont elle est issue ("from") quand une catégorie a été séparée en deux
+  // catégorie dont elle est issue ("from") quand une catégorie a été séparée en deux.
+  // Réglages enregistrés avant que la liste des catégories connues existe : seules
+  // les catégories marquées "from" ou "added" sont reconnues comme nouvelles.
   if (cats && prefs.cats) {
     const known = Array.isArray(prefs.knownCats) ? new Set(prefs.knownCats) : null;
     cats.forEach((c) => {
-      const isNew = known ? !known.has(c.id) : (c.from && !prefs.cats.includes(c.id));
+      const isNew = known ? !known.has(c.id) : ((c.from || c.added) && !prefs.cats.includes(c.id));
       if (isNew && (!c.from || selCats.has(c.from))) selCats.add(c.id);
     });
   }
@@ -294,7 +299,7 @@ export function renderIntro(root, id) {
     if (!n) return;
     const questions = n < p.length ? sample(p, n) : p;
     store.setSetting('lastMode', mode);
-    store.setQuizPrefs(quiz.id, { cats: [...selCats], knownCats: cats ? cats.map((c) => c.id) : undefined, level, count, types: [...selTypes] });
+    store.setQuizPrefs(quiz.id, { cats: [...selCats], knownCats: cats ? cats.map((c) => c.id) : undefined, level, count, types: [...selTypes], rev: quiz.rev });
     startSession({
       questions,
       mode,

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="484" height="550" viewBox="0 0 440 500" role="img" aria-label="Schéma de l'appareil respiratoire vu de face, avec un encart agrandi, sans légende">
+  <defs>
+    <clipPath id="pd"><path d="M112 100 C142 100 170 130 186 168 C194 188 197 210 197 236 L197 262 C196 296 190 326 180 370 C160 356 140 350 118 350 C88 352 60 372 40 398 C34 360 34 296 40 248 C46 196 62 150 82 122 C90 108 100 100 112 100 Z"/></clipPath>
+    <clipPath id="pg"><path d="M330 102 C360 102 384 128 394 166 C402 200 404 260 403 320 C402 356 401 380 400 404 C380 380 352 364 322 364 C300 364 278 376 262 392 C258 386 260 378 268 370 C282 358 292 350 292 336 C292 318 282 306 268 298 C252 288 246 276 246 252 L246 236 C248 196 262 156 286 128 C298 112 312 102 330 102 Z"/></clipPath>
+  </defs>
+  <rect width="440" height="500" fill="#FFFFFF"/>
+
+  <!-- plèvre : cavité pleurale (jaune) limitée par la plèvre pariétale -->
+  <g fill="#FFF0B3" stroke="#1B2550" stroke-width="2" stroke-linejoin="round">
+    <path d="M112 89 C150 89 180 124 196 164 C204 186 206 210 206 236 L206 262 C205 298 199 332 190 380 L192 396 C176 384 150 374 120 374 C88 374 62 392 46 418 C40 430 38 452 36 480 L20 480 C17 420 18 330 26 246 C32 190 50 140 72 112 C84 97 98 89 112 89 Z"/>
+    <path d="M330 91 C366 91 394 120 405 160 C414 200 416 260 415 320 C414 360 415 420 420 480 L404 480 C400 456 394 440 388 430 C372 406 346 390 322 390 C298 390 274 400 252 412 L254 396 C256 386 262 376 270 368 C280 358 286 348 286 336 C286 320 278 310 264 302 C246 292 238 278 238 252 L238 236 C240 194 254 150 278 122 C292 104 310 91 330 91 Z"/>
+  </g>
+
+  <!-- diaphragme (coupole droite plus haute que la gauche) -->
+  <path d="M20 480 C22 446 26 424 32 410 C52 380 84 358 120 358 C150 358 178 368 194 380 C212 392 232 398 250 398 C270 386 296 374 322 374 C354 374 384 392 402 416 C410 430 416 450 420 480 L404 480 C400 456 394 440 388 430 C372 406 346 390 322 390 C298 390 274 400 252 412 C232 412 210 406 192 396 C176 384 150 374 120 374 C88 374 62 392 46 418 C40 430 38 452 36 480 Z" fill="#E07A5F" stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- poumon droit (à gauche de l'image) : lobes supérieur, moyen, inférieur -->
+  <g clip-path="url(#pd)">
+    <rect x="0" y="80" width="230" height="340" fill="#F8B4C4"/>
+    <path d="M0 249.5 L40 248 L197 242 L260 239.6 L260 440 L0 440 Z" fill="#EE8FB0"/>
+    <path d="M-25.4 180 L40 248 L140 352 L205.4 420 L205.4 440 L-30 440 L-30 180 Z" fill="#F6A88F"/>
+    <path d="M40 248 L197 242 M40 248 L140 352" stroke="#1B2550" stroke-width="2.5" fill="none"/>
+  </g>
+  <path d="M112 100 C142 100 170 130 186 168 C194 188 197 210 197 236 L197 262 C196 296 190 326 180 370 C160 356 140 350 118 350 C88 352 60 372 40 398 C34 360 34 296 40 248 C46 196 62 150 82 122 C90 108 100 100 112 100 Z" fill="none" stroke="#1B2550" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- poumon gauche : lobes supérieur (avec la lingula) et inférieur, incisure cardiaque -->
+  <g clip-path="url(#pg)">
+    <rect x="230" y="80" width="200" height="340" fill="#F8B4C4"/>
+    <path d="M444.4 150 L401.5 214 L300 365.5 L256.8 430 L256.8 440 L460 440 L460 150 Z" fill="#F6A88F"/>
+    <path d="M401.5 214 L300 365.5" stroke="#1B2550" stroke-width="2.5" fill="none"/>
+  </g>
+  <path d="M330 102 C360 102 384 128 394 166 C402 200 404 260 403 320 C402 356 401 380 400 404 C380 380 352 364 322 364 C300 364 278 376 262 392 C258 386 260 378 268 370 C282 358 292 350 292 336 C292 318 282 306 268 298 C252 288 246 276 246 252 L246 236 C248 196 262 156 286 128 C298 112 312 102 330 102 Z" fill="none" stroke="#1B2550" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- bronches lobaires (3 à droite, 2 à gauche), derrière les bronches souches -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M192 250 L166 222 M192 252 L164 274 M194 254 L188 290 M258 246 L286 220 M258 248 L284 284" stroke="#1B2550" stroke-width="13"/>
+    <path d="M192 250 L166 222 M192 252 L164 274 M194 254 L188 290 M258 246 L286 220 M258 248 L284 284" stroke="#BFE3F5" stroke-width="8"/>
+  </g>
+  <!-- trachée et bronches souches (droite plus verticale et plus large, gauche plus horizontale et plus longue) -->
+  <path d="M207 70 V192 L182 244 C180 250 186 258 194 258 L200 258 L220 214 L256 254 C260 258 268 254 270 248 L272 240 L233 192 V70 Z" fill="#BFE3F5" stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M209 84 H231 M209 96 H231 M209 108 H231 M209 120 H231 M209 132 H231 M209 144 H231 M209 156 H231 M209 168 H231 M209 180 H231" stroke="#7FB3D5" stroke-width="2.2" fill="none"/>
+  <!-- larynx : épiglotte, cartilage thyroïde, cartilage cricoïde -->
+  <g stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M212 18 C213 8 227 8 228 18 Z" fill="#D9CCF7"/>
+    <path d="M196 18 L214 18 L220 26 L226 18 L244 18 L240 44 C238 54 230 60 220 62 C210 60 202 54 200 44 Z" fill="#B9A3F0"/>
+    <rect x="204" y="60" width="32" height="11" rx="3" fill="#B9A3F0"/>
+  </g>
+
+  <!-- encart : sac alvéolaire agrandi -->
+  <circle cx="338" cy="150" r="9" fill="none" stroke="#1B2550" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+  <path d="M331 143 L316 88" stroke="#1B2550" stroke-width="1.4" stroke-dasharray="3 2.5" fill="none"/>
+  <rect x="300" y="6" width="134" height="80" rx="8" fill="#FFFFFF" stroke="#1B2550" stroke-width="2"/>
+  <path d="M308 62 C322 60 334 56 346 50" stroke="#1B2550" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M308 62 C322 60 334 56 346 50" stroke="#BFE3F5" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+  <g fill="#F8B4C4" stroke="#1B2550" stroke-width="1.8">
+    <circle cx="360" cy="44" r="11"/>
+    <circle cx="378" cy="29" r="11"/>
+    <circle cx="381" cy="54" r="11"/>
+    <circle cx="363" cy="66" r="10"/>
+    <circle cx="399" cy="39" r="11"/>
+    <circle cx="401" cy="63" r="10"/>
+    <circle cx="383" cy="75" r="8"/>
+    <circle cx="418" cy="51" r="9"/>
+  </g>
+  <path d="M350 80 C364 84 380 86 392 82 C406 78 418 72 424 62" stroke="#4F7FE0" stroke-width="2.6" fill="none"/>
+  <path d="M352 18 C368 13 386 12 400 20 C412 26 422 34 426 44" stroke="#E04B55" stroke-width="2.6" fill="none"/>
+</svg>
