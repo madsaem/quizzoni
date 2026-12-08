@@ -231,6 +231,14 @@
            "k": [
             "diarrh"
            ]
+          },
+          {
+           "t": "Troubles digestifs",
+           "k": [
+            "digest",
+            "gastro"
+           ],
+           "alt": true
           }
          ],
          "need": 4,
@@ -731,7 +739,10 @@
             "augment & potass",
             "augment & kali",
             "potass & elev",
-            "exces & potass"
+            "exces & potass",
+            "=k & elev",
+            "=k & haut",
+            "=k & augment"
            ]
           },
           {
@@ -742,6 +753,7 @@
             "insuf & rein",
             "ira",
             "irc",
+            "=ir",
             "atteinte & renal",
             "atteinte & rein",
             "nephro",
@@ -782,7 +794,8 @@
            "k": [
             "kali",
             "potass",
-            "iono"
+            "iono",
+            "=k"
            ]
           },
           {
@@ -1471,6 +1484,7 @@
            "t": "Allergie",
            "k": [
             "allerg",
+            "alerg",
             "hypersensib",
             "anaphyla"
            ]
@@ -2428,7 +2442,10 @@
           "baisse & kali",
           "potass & bas",
           "perte & potass",
-          "manque & potass"
+          "manque & potass",
+          "=k & bas",
+          "=k & baisse",
+          "=k & diminu"
          ]
         }
        ],
@@ -2817,6 +2834,7 @@
            "t": "Allergie",
            "k": [
             "allerg",
+            "alerg",
             "hypersensib",
             "anaphyla"
            ],
@@ -3170,7 +3188,10 @@
             "baisse & kali",
             "potass & bas",
             "perte & potass",
-            "manque & potass"
+            "manque & potass",
+            "=k & bas",
+            "=k & baisse",
+            "=k & diminu"
            ]
           },
           {
@@ -3251,7 +3272,9 @@
             "kali",
             "natrem",
             "potass",
-            "sodium"
+            "sodium",
+            "=k",
+            "=na"
            ]
           },
           {
@@ -3386,7 +3409,10 @@
             "augment & potass",
             "augment & kali",
             "potass & elev",
-            "exces & potass"
+            "exces & potass",
+            "=k & elev",
+            "=k & haut",
+            "=k & augment"
            ]
           },
           {
@@ -3396,6 +3422,7 @@
             "insuf & rein",
             "ira",
             "irc",
+            "=ir",
             "renal",
             "rein",
             "nephro",
@@ -4225,6 +4252,7 @@
            "t": "Allergie",
            "k": [
             "allerg",
+            "alerg",
             "hypersensib",
             "anaphyla"
            ]
@@ -4662,6 +4690,14 @@
            "k": [
             "diarrh"
            ]
+          },
+          {
+           "t": "Troubles digestifs",
+           "k": [
+            "digest",
+            "gastro"
+           ],
+           "alt": true
           }
          ],
          "need": 3,
@@ -5730,27 +5766,21 @@
          "src": "Fiche · Bêtabloquants non sélectifs"
         },
         {
-         "prompt": "Chez quel patient le propranolol est-il contre-indiqué, et pourquoi ?",
+         "prompt": "Chez quel patient le propranolol est-il contre-indiqué ?",
          "points": 0.5,
          "items": [
           {
-           "t": "L'asthmatique",
+           "t": "Le patient asthmatique",
            "k": [
-            "asthm"
-           ]
-          },
-          {
-           "t": "Risque de bronchospasme (bronchoconstriction)",
-           "k": [
-            "bronch",
-            "spasme",
-            "beta 2",
-            "=b2"
+            "asthm",
+            "astm",
+            "bpco",
+            "bronchospas"
            ]
           }
          ],
-         "need": 2,
-         "explain": "Fiche : contre-indiqué chez l'asthmatique ; le blocage bêta-2 entraîne une bronchoconstriction.",
+         "need": 1,
+         "explain": "Fiche : contre-indiqué chez l'asthmatique, car le blocage des récepteurs bêta-2 des bronches entraîne une bronchoconstriction (risque de bronchospasme).",
          "src": "Fiche · Bêtabloquants"
         },
         {
@@ -5952,7 +5982,10 @@
             "augment & potass",
             "augment & kali",
             "potass & elev",
-            "exces & potass"
+            "exces & potass",
+            "=k & elev",
+            "=k & haut",
+            "=k & augment"
            ]
           },
           {
@@ -5962,6 +5995,7 @@
             "insuf & rein",
             "ira",
             "irc",
+            "=ir",
             "renal",
             "rein",
             "nephro",
@@ -6570,6 +6604,7 @@
            "t": "Allergie",
            "k": [
             "allerg",
+            "alerg",
             "hypersensib",
             "anaphyla"
            ]
@@ -6659,6 +6694,7 @@
            "t": "Allergie",
            "k": [
             "allerg",
+            "alerg",
             "hypersensib",
             "anaphyla"
            ]
@@ -6724,7 +6760,9 @@
             "kali",
             "natrem",
             "potass",
-            "sodium"
+            "sodium",
+            "=k",
+            "=na"
            ]
           },
           {
@@ -8084,7 +8122,8 @@
            "k": [
             "kali",
             "potass",
-            "iono"
+            "iono",
+            "=k"
            ]
           },
           {
@@ -8137,7 +8176,10 @@
             "augment & potass",
             "augment & kali",
             "potass & elev",
-            "exces & potass"
+            "exces & potass",
+            "=k & elev",
+            "=k & haut",
+            "=k & augment"
            ]
           },
           {
@@ -8148,6 +8190,7 @@
             "insuf & rein",
             "ira",
             "irc",
+            "=ir",
             "atteinte & renal",
             "atteinte & rein",
             "nephro",
@@ -8221,7 +8264,10 @@
             "baisse & kali",
             "potass & bas",
             "perte & potass",
-            "manque & potass"
+            "manque & potass",
+            "=k & bas",
+            "=k & baisse",
+            "=k & diminu"
            ]
           },
           {
@@ -8274,7 +8320,8 @@
            "k": [
             "kali",
             "potass",
-            "iono"
+            "iono",
+            "=k"
            ]
           },
           {
@@ -8585,7 +8632,10 @@
           "baisse & kali",
           "potass & bas",
           "perte & potass",
-          "manque & potass"
+          "manque & potass",
+          "=k & bas",
+          "=k & baisse",
+          "=k & diminu"
          ]
         },
         {

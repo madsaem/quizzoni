@@ -217,6 +217,7 @@ export function renderCopie(root, boxId, paperId) {
         h('div', { class: 'cq__items' },
           main.map(({ it, i }) => chip(it, i)),
           alts.map(({ it, i }) => chip(it, i, h('small', {}, ' accepté')))),
+        kind !== 'good' ? h('p', { class: 'cq__nudge' }, icon('check'), 'Tu l\'avais écrit autrement ? Touche l\'élément pour le compter juste.') : null,
         q.answer ? h('p', { class: 'cq__model', html: md(q.answer) }) : null,
       ];
     }

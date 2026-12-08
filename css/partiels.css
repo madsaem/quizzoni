@@ -295,6 +295,8 @@
 .cq__item[aria-pressed="true"] .cq__tick { background: var(--good); }
 .cq__item.is-alt small { font-weight: 400; color: var(--ink-3); }
 .cq__model { margin-top: .6rem; font-weight: 700; }
+.cq__nudge { display: flex; align-items: center; gap: .35rem; margin-top: .45rem; font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); }
+.cq__nudge svg { width: .9rem; height: .9rem; color: var(--good); }
 .cq__steps { margin-top: .7rem; padding: .6rem .8rem; background: var(--surface); border: 2px dashed var(--line); font-variant-numeric: tabular-nums; line-height: 1.6; }
 .cq__explain { margin-top: .55rem; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.5; max-width: 75ch; }
 .cq__src { margin-top: .35rem; color: var(--ink-3); font-size: var(--t-xs); font-style: italic; }
