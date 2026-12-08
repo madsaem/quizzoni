@@ -39,6 +39,30 @@ export function applyMotion(reduced) {
   else delete document.documentElement.dataset.motion;
 }
 
+/* ------------------------------------------------------------ Plein écran
+   Plein écran du navigateur (ordinateur, Android, iPad ; pas l'iPhone). Il doit
+   être demandé pendant le clic de l'étudiant : on l'appelle au moment de lancer un partiel. */
+export function canFullscreen() {
+  const el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+}
+export function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+export function enterFullscreen() {
+  if (isFullscreen()) return;
+  const el = document.documentElement;
+  try {
+    const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen?.();
+    p?.catch?.(() => {});
+  } catch { /* refusé : on reste dans la fenêtre */ }
+}
+export function exitFullscreen() {
+  if (!isFullscreen()) return;
+  try {
+    const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen?.();
+    p?.catch?.(() => {});
+  } catch { /* rien */ }
+}
+
 export function toast(message, ms = 2600) {
   document.querySelector('.toast')?.remove();
   const el = h('div', { class: 'toast', role: 'status' }, message);

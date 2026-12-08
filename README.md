@@ -247,6 +247,8 @@ Pour trouver les coordonnées d'un point : ouvrir l'image dans un logiciel qui a
 
 Une boîte de partiels contient des **sujets complets** à faire comme le jour de l'examen : questions écrites (« Citez 4 indications… »), puis calculs. L'étudiant écrit ses réponses (une idée par ligne), corrige une question ou rend toute la copie, et obtient une note sur 20. Sa copie en cours reste enregistrée dans le navigateur ; la meilleure note de chaque sujet suit le compte.
 
+Sur la page de la boîte, le contenu des sujets est caché (lignes caviardées) : l'œil de chaque sujet, ou « Tout dévoiler », l'affiche. « Sujet au hasard » tire d'abord un sujet jamais commencé, puis un sujet en cours, puis n'importe lequel (sa copie repart alors à zéro). Un sujet s'ouvre en plein écran comme une partie : barre du site masquée, moniteur, une alvéole par question (on y saute d'un clic), chrono, bouton ✕ ou touche Échap pour quitter (la copie est gardée). Le plein écran du navigateur est demandé au clic sur « Commencer » (pas sur iPhone, qui ne le permet pas) ; un bouton de la barre le coupe ou le remet.
+
 La boîte se déclare dans `data/catalog.json`, liste `partiels`, et vit dans `data/partiels/<id>.json` :
 
 ```json

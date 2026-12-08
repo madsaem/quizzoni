@@ -1,13 +1,16 @@
-// Une copie de partiel blanc : tout le sujet sur une page, réponses écrites,
-// correction question par question ou copie rendue d'un coup, note sur 20.
+// Une copie de partiel blanc, en plein écran comme une partie : tout le sujet sur
+// une feuille, réponses écrites, correction question par question ou copie rendue
+// d'un coup, note sur 20.
 import { h, md, fmt, prefersReducedMotion } from '../utils.js';
 import { icon } from '../icons.js';
 import * as store from '../state.js';
 import { getPartiels } from '../data.js';
 import { paperKey, autoMarks, scoreOf, noteOn20, pts, duration, answered } from '../partiels.js';
 import { sound } from '../audio.js';
-import { confirmDialog } from '../ui.js';
-import { rain } from '../fx.js';
+import { music } from '../music.js';
+import { confirmDialog, canFullscreen, isFullscreen, enterFullscreen, exitFullscreen } from '../ui.js';
+import { rain, createMonitor } from '../fx.js';
+import { setMood } from '../themefx.js';
 import { quizColorVars } from './box.js';
 
 function mention(note) {
@@ -31,6 +34,22 @@ function animateNote(el, to) {
   requestAnimationFrame(step);
 }
 
+/** "2 h" → 7200 secondes ; "1 h 30" → 5400. */
+function secondsOf(text) {
+  const m = String(text || '').match(/(\d+)\s*h\s*(\d+)?|(\d+)\s*min/);
+  if (!m) return 7200;
+  return m[3] ? Number(m[3]) * 60 : Number(m[1]) * 3600 + Number(m[2] || 0) * 60;
+}
+
+/** Chrono : "4:05", "1:02:09" */
+function clock(sec) {
+  const hh = Math.floor(sec / 3600);
+  const mm = Math.floor((sec % 3600) / 60);
+  const ss = String(sec % 60).padStart(2, '0');
+  return hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
+}
+
+const COPIE_ROUTE = /^#\/partiels\/[\w-]+\/[\w-]+$/;
 const newDraft = () => ({ v: 1, answers: {}, work: {}, marks: {}, done: {}, submitted: false, note: null, spent: 0, startedAt: Date.now() });
 
 export function renderCopie(root, boxId, paperId) {
@@ -49,6 +68,8 @@ export function renderCopie(root, boxId, paperId) {
   let draft = store.copie(key) || newDraft();
   const qs = paper.questions;
   const refs = new Map();   // clé de question → éléments de la page
+  const limit = secondsOf(paper.duration);
+  let destroyed = false;
 
   /* ------------------------------------------------------- Sauvegarde */
   let saveTimer = 0;
@@ -59,6 +80,10 @@ export function renderCopie(root, boxId, paperId) {
   const earnedOf = (q) => (draft.done[q.key] ? scoreOf(q, draft.marks[q.key]) * q.points : 0);
   const earnedTotal = () => qs.reduce((a, q) => a + earnedOf(q), 0);
   const currentNote = () => noteOn20(earnedTotal(), paper.total);
+  const kindOf = (q) => {
+    const sc = scoreOf(q, draft.marks[q.key]);
+    return sc >= 0.999 ? 'good' : sc > 0 ? 'mid' : 'bad';
+  };
 
   /* -------------------------------------------------------- En-tête */
   const head = h('header', { class: 'copie__head' },
@@ -66,7 +91,6 @@ export function renderCopie(root, boxId, paperId) {
       h('p', { class: 'copie__ue' }, [box.ue, box.subject].filter(Boolean).join(' · ')),
       h('div', { class: 'copie__ncopie', 'aria-hidden': 'true' }, 'N° de copie :', h('span', {}, String(paper.id).replace(/\D/g, '').padStart(3, '0')))),
     h('h1', { class: 'copie__title' }, paper.title),
-    paper.subtitle ? h('p', { class: 'copie__sub' }, paper.subtitle) : null,
     h('ul', { class: 'copie__meta', role: 'list' },
       h('li', {}, icon('timer'), `Durée conseillée : ${paper.duration || '2 h'}`),
       h('li', {}, icon('target'), `Barème : ${pts(paper.total)}`),
@@ -150,7 +174,7 @@ export function renderCopie(root, boxId, paperId) {
     const r = refs.get(q.key);
     const marks = draft.marks[q.key] || [];
     const sc = scoreOf(q, marks);
-    const kind = sc >= 0.999 ? 'good' : sc > 0 ? 'mid' : 'bad';
+    const kind = kindOf(q);
     r.li.dataset.state = kind;
     r.field.readOnly = true;
     if (r.work) r.work.readOnly = true;
@@ -187,9 +211,9 @@ export function renderCopie(root, boxId, paperId) {
     } else {
       const main = q.items.map((it, i) => ({ it, i })).filter(({ it }) => !it.alt);
       const alts = q.items.map((it, i) => ({ it, i })).filter(({ it, i }) => it.alt && marks[i]);
-      const head = q.need < main.length ? `${q.need} attendu${q.need > 1 ? 's' : ''} parmi :` : 'Attendu :';
+      const headTxt = q.need < main.length ? `${q.need} attendu${q.need > 1 ? 's' : ''} parmi :` : 'Attendu :';
       body = [
-        h('p', { class: 'cq__expect' }, head),
+        h('p', { class: 'cq__expect' }, headTxt),
         h('div', { class: 'cq__items' },
           main.map(({ it, i }) => chip(it, i)),
           alts.map(({ it, i }) => chip(it, i, h('small', {}, ' accepté')))),
@@ -213,8 +237,9 @@ export function renderCopie(root, boxId, paperId) {
     renderCorr(q);
     refreshBar();
     if (!silent) {
-      const sc = scoreOf(q, draft.marks[q.key]);
-      sound.play(sc >= 0.999 ? 'correct' : sc > 0 ? 'partial' : 'wrong');
+      const kind = kindOf(q);
+      sound.play(kind === 'good' ? 'correct' : kind === 'mid' ? 'partial' : 'wrong');
+      monitor?.kick(kind);
     }
     if (focus) refs.get(q.key).corr.querySelector('button')?.focus({ preventScroll: true });
   }
@@ -236,17 +261,51 @@ export function renderCopie(root, boxId, paperId) {
         h('ol', { class: 'cq-list', role: 'list' }, part.questions.map(questionEl))))
       : h('ol', { class: 'cq-list', role: 'list' }, s.questions.map(questionEl))));
 
+  /* --------------------------------- Barre du haut : quitter, plaquette, chrono */
+  const monitorCanvas = h('canvas', { class: 'stage__monitor', 'aria-hidden': 'true' });
+  const quitBtn = h('button', { type: 'button', class: 'key key--sm key--icon stage__quit', 'aria-label': 'Quitter le partiel', onClick: () => askQuit() }, icon('x'));
+  // une alvéole par question : remplie quand on a répondu, colorée une fois corrigée ; on y saute d'un clic
+  const cells = qs.map((q) => h('button', {
+    type: 'button',
+    class: 'blister__cell',
+    title: q.label,
+    'aria-label': `Aller à la question ${q.label}`,
+    onClick: () => goTo(q),
+  }));
+  const blister = h('div', { class: `blister copie-blister${qs.length > 30 ? ' blister--dense' : ''}`, role: 'group', 'aria-label': 'Questions du sujet' }, cells);
+  const clockVal = h('span', { class: 'score__value' }, clock(draft.spent));
+  const clockLabel = h('span', { class: 'score__label' }, `sur ${paper.duration || '2 h'}`);
+  const fsBtn = canFullscreen()
+    ? h('button', { type: 'button', class: 'key key--sm key--icon stage__quit copie-fs', onClick: () => { sound.play('click'); if (isFullscreen()) exitFullscreen(); else enterFullscreen(); } })
+    : null;
+  const refreshFs = () => {
+    if (!fsBtn) return;
+    const on = isFullscreen();
+    fsBtn.replaceChildren(icon(on ? 'compress' : 'expand'));
+    fsBtn.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+  };
+  refreshFs();
+  const topBar = h('header', { class: 'stage__bar copie-stagebar' }, quitBtn, blister,
+    h('div', { class: 'score copie-clock', role: 'timer', 'aria-label': 'Temps passé' }, clockVal, clockLabel), fsBtn);
+
+  function goTo(q) {
+    const r = refs.get(q.key);
+    r.li.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    if (!r.field.readOnly) r.field.focus({ preventScroll: true });
+  }
+
   /* ----------------------------------------------------- Barre du bas */
   const timeEl = h('span', {});
   const countEl = h('span', {});
   const submitBtn = h('button', { type: 'button', class: 'key copie-bar__go', onClick: () => submit() }, icon('copie'), 'Rendre la copie');
   const noteEl = h('span', { class: 'copie-bar__note' });
   const redoBtn = h('button', { type: 'button', class: 'key key--ghost key--sm', onClick: () => redo() }, icon('retry'), 'Refaire');
-  const bar = h('div', { class: 'copie-bar' },
+  const bottomBar = h('div', { class: 'copie-bar' },
     h('div', { class: 'copie-bar__info' },
       h('span', { class: 'copie-bar__time' }, icon('timer'), timeEl),
       h('span', { class: 'copie-bar__count' }, countEl)),
     h('div', { class: 'copie-bar__actions' }, noteEl, redoBtn, submitBtn));
+  const endBtn = h('button', { type: 'button', class: 'key', onClick: () => submit() }, icon('copie'), 'Rendre la copie');
 
   function refreshBar() {
     const nA = qs.filter((q) => answered(draft, q)).length;
@@ -260,13 +319,28 @@ export function renderCopie(root, boxId, paperId) {
     noteEl.hidden = !draft.submitted;
     endBtn.hidden = draft.submitted;
     if (draft.submitted) noteEl.textContent = `${fmt(currentNote())}/20`;
+    qs.forEach((q, i) => {
+      const c = cells[i];
+      const kind = draft.done[q.key] ? kindOf(q) : null;
+      c.classList.toggle('is-good', kind === 'good');
+      c.classList.toggle('is-mid', kind === 'mid');
+      c.classList.toggle('is-bad', kind === 'bad');
+      c.classList.toggle('is-filled', !kind && answered(draft, q));
+    });
   }
 
   /* -------------------------------------------------------- Chrono */
+  let monitor = null;
   const tick = setInterval(() => {
     if (document.hidden || draft.submitted) return;
     draft.spent += 1;
-    if (draft.spent % 15 === 0) saveSoon();
+    clockVal.textContent = clock(draft.spent);
+    clockVal.classList.toggle('is-over', draft.spent > limit);
+    if (draft.spent % 15 === 0) {
+      saveSoon();
+      // le cœur du moniteur s'accélère à mesure que le temps file
+      monitor?.setBpm(64 + 46 * Math.min(1, draft.spent / limit));
+    }
     if (draft.spent % 60 === 0) refreshBar();
   }, 1000);
 
@@ -309,7 +383,7 @@ export function renderCopie(root, boxId, paperId) {
   }
 
   async function submit() {
-    if (draft.submitted) return;
+    if (draft.submitted || document.querySelector('dialog[open]')) return;
     const empty = qs.filter((q) => !answered(draft, q) && !draft.done[q.key]).length;
     const ok = await confirmDialog({
       title: 'Rendre la copie ?',
@@ -319,7 +393,7 @@ export function renderCopie(root, boxId, paperId) {
       confirm: 'Rendre ma copie',
       cancel: 'Continuer',
     });
-    if (!ok) return;
+    if (!ok || destroyed) return;
     qs.forEach((q) => correct(q, { silent: true }));
     draft.submitted = true;
     draft.note = currentNote();
@@ -329,11 +403,16 @@ export function renderCopie(root, boxId, paperId) {
     refreshBar();
     renderResult(true);
     resultSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    sound.play('finish', draft.note / 20);
+    const win = draft.note >= 10;
+    monitor?.kick(win ? 'good' : 'bad');
+    // comme à la fin d'une partie : musique de victoire ou de défaite selon le thème
+    setTimeout(() => { if (!destroyed && !music.outcome(win)) sound.play('finish', draft.note / 20); }, 200);
+    setMood(win ? 'win' : 'lose');
     if (draft.note >= 14 || isRecord) setTimeout(() => rain(draft.note >= 18 ? 200 : 110), 350);
   }
 
   async function redo() {
+    if (document.querySelector('dialog[open]')) return;
     const ok = await confirmDialog({
       title: 'Refaire ce sujet ?',
       text: 'Ta copie actuelle est effacée et tu repars d\'une copie vierge. Ta meilleure note est gardée.',
@@ -341,7 +420,7 @@ export function renderCopie(root, boxId, paperId) {
       cancel: 'Annuler',
       danger: true,
     });
-    if (!ok) return;
+    if (!ok || destroyed) return;
     discarded = true;
     clearTimeout(saveTimer);
     store.setCopie(key, newDraft());
@@ -349,15 +428,41 @@ export function renderCopie(root, boxId, paperId) {
     document.dispatchEvent(new CustomEvent('rerender'));   // main.js redessine l'écran (copie vierge)
   }
 
+  /* --------------------------------------------------------- Quitter */
+  async function askQuit() {
+    if (document.querySelector('dialog[open]')) return;
+    sound.play('click');
+    const ok = await confirmDialog({
+      title: 'Quitter le partiel ?',
+      text: draft.submitted
+        ? 'Ta copie corrigée reste disponible dans la liste des sujets.'
+        : 'Ta copie est enregistrée : tu la retrouveras telle quelle en revenant sur ce sujet.',
+      confirm: 'Quitter',
+      cancel: 'Continuer le partiel',
+      danger: !draft.submitted,
+    });
+    if (ok && !destroyed) location.hash = `#/partiels/${box.id}`;
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); askQuit(); }
+  }
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('fullscreenchange', refreshFs);
+  document.addEventListener('webkitfullscreenchange', refreshFs);
+
   /* ---------------------------------------------------------- Page */
-  const endBtn = h('button', { type: 'button', class: 'key', onClick: () => submit() }, icon('copie'), 'Rendre la copie');
-  const sheet = h('article', { class: 'notice copie', style: quizColorVars(box) },
+  const sheet = h('article', { class: 'notice copie' },
     head, resultSlot, sectionEls,
     h('div', { class: 'copie__end' }, h('p', {}, 'Fin du sujet.'), endBtn));
 
-  root.replaceChildren(h('div', { class: 'wrap view copie-view', style: quizColorVars(box) },
-    h('a', { class: 'backlink', href: `#/partiels/${box.id}` }, icon('back'), 'Tous les sujets'),
-    sheet, bar));
+  const stage = h('div', { class: 'stage copie-stage', style: quizColorVars(box) },
+    monitorCanvas, topBar,
+    h('main', { class: 'copie-main' }, sheet),
+    bottomBar);
+  root.replaceChildren(stage);
+  monitor = createMonitor(monitorCanvas);
+  monitor.setBpm(64 + 46 * Math.min(1, draft.spent / limit));
 
   // copie reprise : corrections déjà faites, champs à la bonne hauteur
   qs.forEach((q) => {
@@ -373,8 +478,15 @@ export function renderCopie(root, boxId, paperId) {
   const onLeave = () => { if (!discarded) saveNow(); };
   window.addEventListener('pagehide', onLeave);
   return () => {
+    destroyed = true;
     clearInterval(tick);
+    monitor?.destroy();
     window.removeEventListener('pagehide', onLeave);
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('fullscreenchange', refreshFs);
+    document.removeEventListener('webkitfullscreenchange', refreshFs);
     if (!discarded) saveNow();
+    // on sort du partiel (pas un autre sujet ni une copie vierge) : on quitte aussi le plein écran
+    if (!COPIE_ROUTE.test(location.hash)) exitFullscreen();
   };
 }

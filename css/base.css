@@ -389,3 +389,5 @@ html[data-motion="reduced"] *::after {
 /* Fenêtre ouverte (thèmes, réglages, compte) : la page derrière ne défile plus */
 html:has(dialog[open]) { overflow: hidden; }
 html { scrollbar-gutter: stable; }
+/* partie ou partiel en plein écran : la scène défile seule et couvre toute la largeur */
+html:has(.stage) { scrollbar-gutter: auto; overflow: hidden; }

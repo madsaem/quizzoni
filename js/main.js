@@ -84,7 +84,7 @@ function route() {
   const update = () => {
     if (typeof cleanup === 'function') cleanup();
     cleanup = null;
-    topbar.dataset.hidden = String(hash === '#/play');
+    topbar.dataset.hidden = String(QUIET.test(hash));   // partie ou partiel : plein écran
     setMood(null);
     // musique : ambiance sur les menus, silence en partie, fanfare aux résultats
     if (QUIET.test(hash)) music.quiet();
