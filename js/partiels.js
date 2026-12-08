@@ -23,9 +23,10 @@ export function words(str) {
     .filter((w) => w && !STOP.has(w));
 }
 
-/** Une idée par ligne, virgule, point-virgule, tiret de liste… */
+/** Une idée par ligne, virgule, point-virgule, tiret de liste… (« 0,30 mL » reste un nombre) */
 function segments(text) {
   return String(text ?? '')
+    .replace(/(\d),(\d)/g, '$1.$2')
     .split(/[\n,;•·()]+|\s[-–—]\s|\.\s|\.$/)
     .map((s) => words(s.replace(/[*=]/g, ' ')))
     .filter((s) => s.length);
@@ -40,13 +41,28 @@ function segments(text) {
  *   « *olol » : fin de mot (bisoprolol, aténolol…) ;
  *   « =prednisone » : le mot exact (sans racine ni faute : ne pas confondre avec prednisolone).
  */
+/**
+ * Vrais mots médicaux qui se ressemblent : la tolérance aux fautes de frappe ne doit
+ * jamais faire passer l'un pour l'autre (hypersensibilité n'est pas une hypertension).
+ */
+const REAL = ['hypersens', 'hypertens', 'hypotens', 'hypercalc', 'hypocalc', 'hyperkali', 'hypokali',
+  'hyperglyc', 'hypoglyc', 'hypernatr', 'hyponatr', 'hyperther', 'hypotherm', 'hyperthyr', 'hypothyr',
+  'hyperuric', 'hypogastr', 'intestin', 'intens', 'thrombopen', 'thrombos', 'thrombot', 'fibrin', 'fibril',
+  'hematom', 'hematem', 'hematur', 'hemato', 'cephaline', 'cephalee', 'cephalospor', 'antiagreg', 'antixa',
+  'heparine', 'arteri', 'arterit', 'demand', 'attent', 'attend', 'contrair'];
+function realClash(w, k) {
+  return REAL.some((r) => w.startsWith(r) && !k.startsWith(r) && !r.startsWith(k));
+}
+
 function wordMatch(w, k) {
   if (k[0] === '*') return w.length > k.length + 1 && w.endsWith(k.slice(1));
   if (k[0] === '=') return w === k.slice(1);
   if (w === k) return true;
+  // pluriels en -aux : « rénaux » → rénal, « maux » → mal
+  if (w.length > 3 && w.endsWith('aux') && wordMatch(`${w.slice(0, -3)}al`, k)) return true;
   if (k.length < 4) return false;
   if (w.startsWith(k)) return true;
-  if (k.length < 6 || w.slice(0, 4) !== k.slice(0, 4)) return false;
+  if (k.length < 6 || w.slice(0, 4) !== k.slice(0, 4) || realClash(w, k)) return false;
   const budget = k.length >= 9 ? 2 : 1;
   for (let len = k.length - 1; len <= k.length + 1; len++) {
     if (len > w.length) break;
@@ -55,11 +71,23 @@ function wordMatch(w, k) {
   return false;
 }
 
+/** Préfixes souvent détachés par un trait d'union ou une espace (« anti-coagulant », « hyper kaliémie »). */
+const JOIN = new Set(['hyper', 'hypo', 'anti', 'broncho', 'sous', 'intra', 'extra', 'pseudo', 'auto', 'thrombo',
+  'hemo', 'hemato', 'neuro', 'cardio', 'gastro', 'photo', 'immuno', 'post', 'tachy', 'brady', 'micro', 'alpha',
+  'beta', 'methyl', 'solu', 'oligo', 'poly', 'nephro', 'hepato', 'oto', 'uro', 'vaso', 'peri', 'trans', 'inter',
+  'mono', 'bi', 'tri', 'non', 'broncho', 'pneumo', 'dys', 'myo', 'osteo', 'cortico']);
+
 /** Les mots-clés se suivent dans l'idée (« temps quick »). */
 function phraseIn(seg, ks) {
   outer: for (let i = 0; i + ks.length <= seg.length; i++) {
     for (let j = 0; j < ks.length; j++) if (!wordMatch(seg[i + j], ks[j])) continue outer;
     return true;
+  }
+  // un seul mot-clé : on essaie aussi le préfixe recollé au mot suivant
+  if (ks.length === 1) {
+    for (let i = 0; i + 1 < seg.length; i++) {
+      if (JOIN.has(seg[i]) && wordMatch(seg[i] + seg[i + 1], ks[0])) return true;
+    }
   }
   return false;
 }
@@ -84,9 +112,25 @@ export function detect(q, text) {
   return q.items.map((it) => it._keys.some((parts) => segs.some((seg) => parts.every((p) => phraseIn(seg, p.w) !== p.neg))));
 }
 
+/**
+ * Le nombre retenu dans une réponse de calcul : celui qui est suivi de l'unité attendue
+ * (« 3 ampoules soit 6 mL » → 6), sinon le dernier écrit.
+ */
+function resultOf(q, raw) {
+  const text = String(raw ?? '').replace(/\s/g, ' ');
+  const nums = [...text.matchAll(/-?\d+(?:[.,]\d+)?/g)].map((m) => ({
+    v: parseFloat(m[0].replace(',', '.')),
+    after: text.slice(m.index + m[0].length).trim().toLowerCase(),
+  })).filter((n) => Number.isFinite(n.v));
+  if (!nums.length) return parseNumber(raw);
+  const unit = String(q.unit || '').toLowerCase();
+  const withUnit = unit ? nums.filter((n) => n.after.startsWith(unit) || (unit.length > 3 && n.after.startsWith(unit.slice(0, 3)))) : [];
+  return (withUnit.length ? withUnit[withUnit.length - 1] : nums[nums.length - 1]).v;
+}
+
 /** Le résultat d'un calcul est-il juste ? */
 export function calcOk(q, raw) {
-  const v = parseNumber(raw);
+  const v = resultOf(q, raw);
   return v != null && Math.abs(v - q.answer) <= q.tolerance + 1e-9;
 }
 
