@@ -71,7 +71,6 @@ html[data-theme="grunge"] { background: #0F0D0B; }
   88.6% { opacity: .3; }
 }
 html[data-motion="reduced"][data-theme="grunge"] body::after { animation: none; }
-@media (prefers-reduced-motion: reduce) { [data-theme="grunge"] body::after { animation: none; } }
 
 /* boutons en tôle larmée : métal teinté, larmes en relief, rouille, rivets, reflet qui passe */
 [data-theme="grunge"] .key:not(.key--ghost) {

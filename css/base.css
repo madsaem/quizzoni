@@ -321,19 +321,14 @@ a { color: inherit; }
 /* --------------------------------------------------------------------------
    Animations réduites
    -------------------------------------------------------------------------- */
+/* seul le réglage du site compte (Réglages) : le réglage « animations » de l'ordinateur
+   n'est plus suivi, il coupait tout sous Windows sans qu'on le sache */
 html[data-motion="reduced"] *,
 html[data-motion="reduced"] *::before,
 html[data-motion="reduced"] *::after {
   animation-duration: .001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: .001ms !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .001ms !important;
-  }
 }
 
 /* --------------------------------------------------------------------------

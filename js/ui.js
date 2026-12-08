@@ -1,5 +1,5 @@
 // Éléments d'interface partagés : thèmes, dialogue de confirmation, réglages, toast.
-import { h } from './utils.js';
+import { h, systemAsksReducedMotion } from './utils.js';
 import { icon } from './icons.js';
 import * as store from './state.js';
 import { sound } from './audio.js';
@@ -150,7 +150,10 @@ export function openSettings() {
       h('div', { class: 'switch-row' }, h('label', { for: 'set-sound' }, 'Bruitages', h('small', { class: 'setting__hint', style: { display: 'block', marginTop: 0 } }, 'Clics, bonnes et mauvaises réponses')), soundSwitch),
       h('div', { class: 'switch-row' }, h('label', { for: 'set-music' }, 'Musique', h('small', { class: 'setting__hint', style: { display: 'block', marginTop: 0 } }, `Thèmes ${THEMES.filter((t) => t.music).map((t) => t.name).join(', ')}`)), musicSwitch),
       h('div', { class: 'switch-row' }, h('span', {}, 'Volume'), h('div', { style: { flex: '0 1 12rem' } }, volume)),
-      h('div', { class: 'switch-row' }, h('label', { for: 'set-motion' }, 'Réduire les animations'), motionSwitch)),
+      h('div', { class: 'switch-row' }, h('label', { for: 'set-motion' }, 'Réduire les animations'), motionSwitch),
+      systemAsksReducedMotion() && !st.reducedMotion
+        ? h('p', { class: 'setting__hint' }, 'Ton ordinateur demande moins d\'animations (réglage du système). Quizzoni les garde : coche ici si elles te gênent.')
+        : null),
     h('div', { class: 'dialog__actions', style: { justifyContent: 'space-between' } },
       resetBtn,
       h('button', { type: 'button', class: 'key', onClick: () => { sound.play('click'); close(); } }, 'Fermer'))));

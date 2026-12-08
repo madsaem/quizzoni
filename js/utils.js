@@ -175,9 +175,18 @@ export function md(text) {
 
 export function plural(n, one, many) { return `${fmt(n)} ${n > 1 ? many : one}`; }
 
+/**
+ * Animations réduites : seul le réglage du site décide (Réglages → « Réduire les animations »).
+ * On ne suit plus le réglage de l'ordinateur : sous Windows, « Effets d'animation » est souvent
+ * coupé sans qu'on le sache, et tout le site devenait figé.
+ */
 export function prefersReducedMotion() {
-  return document.documentElement.dataset.motion === 'reduced' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return document.documentElement.dataset.motion === 'reduced';
+}
+
+/** L'ordinateur demande-t-il moins d'animations ? (pour le signaler dans les réglages) */
+export function systemAsksReducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
 }
 
 export function todayKey(d = new Date()) {

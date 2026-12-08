@@ -316,7 +316,7 @@ Pour ajouter un thème : copier un fichier de `css/themes/` et le lier dans `ind
 
 Musiques : Warfare, Scarlet et David (fichiers fournis ; pour David, Hava Nagila), Grunge et Bazaar (composées par le navigateur).
 
-Dans Réglages, **Bruitages** et **Musique** se coupent séparément. Le bouton haut-parleur en haut coupe les deux, puis rétablit les réglages d'avant. Chaque thème musical a son `assets/audio/<thème>/pistes.json`.
+Dans Réglages, **Bruitages** et **Musique** se coupent séparément. **Réduire les animations** fige le site ; le réglage d'animations de l'ordinateur n'est pas suivi automatiquement (sous Windows, « Effets d'animation » coupé figeait tout le site sans qu'on le sache) : les réglages le signalent seulement. Le bouton haut-parleur en haut coupe les deux, puis rétablit les réglages d'avant. Chaque thème musical a son `assets/audio/<thème>/pistes.json`.
 
 ### Musique du thème Warfare
 
