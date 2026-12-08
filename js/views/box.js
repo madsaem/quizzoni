@@ -1,7 +1,8 @@
 // La boîte de médicament en 3D qui représente un quiz.
-import { h } from '../utils.js';
+import { h, fmt } from '../utils.js';
 import { icon } from '../icons.js';
 import * as store from '../state.js';
+import { bestNote } from '../partiels.js';
 
 /** Couleur d'un quiz : "c1"…"c6" (suit le thème) ou une couleur CSS. */
 export function quizColorVars(quiz) {
@@ -54,8 +55,12 @@ export function fitBoxText(root = document) {
 }
 
 export function renderBox(quiz, { href = null, sticker = true } = {}) {
-  const prog = store.progressFor(quiz.id);
-  const n = quiz.questions.length;
+  // une boîte de partiels blancs contient des sujets, notés sur 20
+  const isPartiels = quiz.kind === 'partiels';
+  const best = isPartiels ? bestNote(quiz, store.progressFor) : null;
+  const prog = isPartiels ? (best != null ? { best } : null) : store.progressFor(quiz.id);
+  const n = isPartiels ? quiz.papers.length : quiz.questions.length;
+  const dose = isPartiels ? `${n} sujet${n > 1 ? 's' : ''} complet${n > 1 ? 's' : ''}` : `Boîte de ${n} question${n > 1 ? 's' : ''}`;
   const tag = href ? 'a' : 'div';
   // « Nouveau » jusqu'à la première ouverture de la boîte
   const isNew = sticker && !prog && !store.isSeen(quiz.id);
@@ -66,9 +71,10 @@ export function renderBox(quiz, { href = null, sticker = true } = {}) {
     h('div', { class: 'box__content' },
       h('h3', { class: 'box__title' }, quiz.title),
       quiz.subtitle ? h('p', { class: 'box__sub' }, quiz.subtitle) : null,
-      h('p', { class: 'box__dose' }, icon('box'), `Boîte de ${n} question${n > 1 ? 's' : ''}`),
+      h('p', { class: 'box__dose' }, icon('box'), dose),
       h('div', { class: 'box__stripes', 'aria-hidden': 'true' })),
-    prog ? h('div', { class: 'box__stamp', 'aria-hidden': 'true' }, h('small', {}, 'Record'), h('b', {}, `${prog.bestPct} %`)) : null,
+    prog ? h('div', { class: 'box__stamp', 'aria-hidden': 'true' }, h('small', {}, 'Record'),
+      h('b', {}, isPartiels ? `${fmt(prog.best)}/20` : `${prog.bestPct} %`)) : null,
     quiz.wip ? h('div', { class: 'box__wip', 'aria-hidden': 'true' }, h('span', {}, 'En construction')) : null);
 
   const body = h('div', { class: 'box__body' },
@@ -81,11 +87,42 @@ export function renderBox(quiz, { href = null, sticker = true } = {}) {
       'aria-hidden': 'true',
     }, 'Nouveau') : null);
 
-  const label = `${quiz.title}${quiz.ue ? `, ${quiz.ue}` : ''}. ${n} questions.${quiz.wip ? ' En construction.' : ''}${prog ? ` Record : ${prog.bestPct} %.` : ' Pas encore fait.'}`;
+  const record = !prog ? ' Pas encore fait.' : isPartiels ? ` Meilleure note : ${fmt(prog.best)} sur 20.` : ` Record : ${prog.bestPct} %.`;
+  const label = `${quiz.title}${quiz.ue ? `, ${quiz.ue}` : ''}. ${dose}.${quiz.wip ? ' En construction.' : ''}${record}`;
   return h(tag, {
     class: 'box',
     href,
     style: quizColorVars(quiz),
     'aria-label': href ? label : null,
   }, body, h('div', { class: 'box__shadow', 'aria-hidden': 'true' }));
+}
+
+/** La boîte posée sur son étagère, qu'on fait tourner au doigt ou à la souris. */
+export function spinStage(quiz) {
+  const box = renderBox(quiz, { sticker: false });
+  const body = box.querySelector('.box__body');
+  const stageEl = h('div', { class: 'intro__stage', 'aria-hidden': 'true' }, box);
+  let drag = null;
+  stageEl.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    stageEl.setPointerCapture(e.pointerId);
+    body.style.transition = 'none';
+  });
+  stageEl.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    const ry = Math.max(-80, Math.min(40, -18 + dx * 0.45));
+    const rx = Math.max(-35, Math.min(20, -8 - dy * 0.25));
+    body.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  const release = () => {
+    if (!drag) return;
+    drag = null;
+    body.style.transition = 'transform .9s cubic-bezier(.34, 1.56, .64, 1)';
+    body.style.transform = '';
+  };
+  stageEl.addEventListener('pointerup', release);
+  stageEl.addEventListener('pointercancel', release);
+  return stageEl;
 }

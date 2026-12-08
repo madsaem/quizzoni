@@ -109,13 +109,20 @@ export function renderHome(root, catalog) {
     const sections = catalog.shelves
       .filter((sh) => shelfFilter === 'all' || sh.id === shelfFilter)
       .map((sh) => {
-        const items = catalog.quizzes.filter((q) => q.shelf === sh.id && match(q));
+        // les boîtes de partiels blancs se rangent après la boîte nommée dans "after"
+        const shelf = catalog.quizzes.filter((q) => q.shelf === sh.id);
+        (catalog.partiels || []).filter((p) => p.shelf === sh.id).forEach((p) => {
+          const at = shelf.findIndex((q) => q.id === p.after);
+          if (at >= 0) shelf.splice(at + 1, 0, p); else shelf.push(p);
+        });
+        const items = shelf.filter(match);
         if (!items.length) return null;
         return h('section', { class: 'shelf', 'aria-labelledby': `shelf-${sh.id}` },
           h('div', { class: 'shelf__head' },
             h('h2', { class: 'shelf__title', id: `shelf-${sh.id}` }, sh.title),
             sh.note ? h('p', { class: 'shelf__note' }, sh.note) : null),
-          h('div', { class: 'shelf__grid' }, items.map((q) => h('div', { class: 'shelf__item' }, renderBox(q, { href: `#/quiz/${q.id}` })))));
+          h('div', { class: 'shelf__grid' }, items.map((q) => h('div', { class: 'shelf__item' },
+            renderBox(q, { href: q.kind === 'partiels' ? `#/partiels/${q.id}` : `#/quiz/${q.id}` })))));
       })
       .filter(Boolean);
     shelvesEl.replaceChildren(...(sections.length ? sections : [

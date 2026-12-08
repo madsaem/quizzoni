@@ -117,6 +117,47 @@ export function recordSession({ quizId, points, pct, bestStreak }) {
   return isRecord;
 }
 
+/* -------------------------------------------------------- Partiels blancs
+   La note d'un sujet est rangée avec les records des boîtes (clé "boîte/sujet") :
+   elle suit le compte. La copie en cours (réponses écrites) reste sur l'appareil. */
+const COPIES_KEY = 'quizzoni:copies';
+let copies = {};
+try { copies = JSON.parse(localStorage.getItem(COPIES_KEY)) || {}; } catch { copies = {}; }
+function writeCopies() {
+  try { localStorage.setItem(COPIES_KEY, JSON.stringify(copies)); } catch { /* stockage plein ou privé */ }
+}
+export function copie(key) { return copies[key] || null; }
+export function setCopie(key, value) { copies[key] = value; writeCopies(); }
+export function clearCopie(key) { delete copies[key]; writeCopies(); }
+
+/**
+ * Note d'un partiel blanc (sur 20). attempt = true quand la copie est rendue ;
+ * false quand l'étudiant corrige un élément après coup (la note de cette copie change).
+ * Renvoie true si c'est un nouveau record.
+ */
+export function recordPartiel(key, note, { attempt = false } = {}) {
+  const p = data.progress[key] || { best: 0, bestPct: 0, plays: 0 };
+  let isRecord = false;
+  if (attempt) {
+    isRecord = p.plays > 0 && note > (p.best || 0);
+    p.prevBest = p.plays > 0 ? p.best || 0 : 0;
+    p.plays += 1;
+  }
+  p.best = Math.max(p.prevBest || 0, note);
+  p.bestPct = Math.round(p.best * 5);
+  p.last = note;
+  p.lastPct = Math.round(note * 5);
+  p.lastAt = Date.now();
+  data.progress[key] = p;
+  const today = todayKey();
+  if (!data.stats.days.includes(today)) {
+    data.stats.days.push(today);
+    data.stats.days = data.stats.days.slice(-60);
+  }
+  save();
+  return isRecord;
+}
+
 export function mistakes() { return Object.values(data.mistakes); }
 export function stats() { return data.stats; }
 
@@ -132,6 +173,8 @@ export function dayStreak() {
 
 export function resetProgress() {
   data = { ...structuredClone(DEFAULTS), settings: data.settings, prefs: data.prefs, seen: data.seen, sync: data.sync };
+  copies = {};   // copies de partiels blancs en cours
+  writeCopies();
   save();
 }
 

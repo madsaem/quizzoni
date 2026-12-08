@@ -14,5 +14,8 @@
     "soins-educatifs",
     "valeurs-normales",
     "calculs-de-doses"
+  ],
+  "partiels": [
+    "partiels-pharmaco"
   ]
 }

@@ -54,9 +54,14 @@ js/themefx.js         effets de réponse propres à un thème (fleurs, feuilles,
 js/compte.js          comptes : connexion et synchronisation de la progression
 js/compte-config.js   configuration Firebase des comptes (à remplir, voir « Comptes »)
 js/fx.js              confettis, secousse, tracé d'ECG
-js/state.js           sauvegarde locale (records, erreurs, réglages)
-data/catalog.json     rayons et liste des quiz
+js/state.js           sauvegarde locale (records, erreurs, réglages, copies de partiels)
+js/partiels.js        partiels blancs : numérotation, lecture des réponses écrites, note sur 20
+js/views/partiels.js  page d'une boîte de partiels (liste des sujets, couverture de la fiche)
+js/views/copie.js     la copie d'un partiel blanc (réponses, correction, note)
+css/partiels.css      styles des partiels blancs
+data/catalog.json     rayons, liste des quiz et des boîtes de partiels
 data/quizzes/*.json   les questions
+data/partiels/*.json  les sujets de partiels blancs
 assets/schemas/       images des questions (SVG, PNG, JPG…)
 assets/mayuff/        photos des deux puffs du thème Mayuff (textures 3D et monogrammes)
 assets/audio/         musiques des thèmes (voir « Thèmes et sons »)
@@ -238,6 +243,55 @@ Les positions sont en **pourcentage** de l'image (0 à 100, depuis le coin haut 
 
 Pour trouver les coordonnées d'un point : ouvrir l'image dans un logiciel qui affiche la position de la souris, puis diviser par la largeur (ou la hauteur) de l'image et multiplier par 100.
 
+## Partiels blancs
+
+Une boîte de partiels contient des **sujets complets** à faire comme le jour de l'examen : questions écrites (« Citez 4 indications… »), puis calculs. L'étudiant écrit ses réponses (une idée par ligne), corrige une question ou rend toute la copie, et obtient une note sur 20. Sa copie en cours reste enregistrée dans le navigateur ; la meilleure note de chaque sujet suit le compte.
+
+La boîte se déclare dans `data/catalog.json`, liste `partiels`, et vit dans `data/partiels/<id>.json` :
+
+```json
+{
+  "title": "Partiels blancs", "short": "Partiels 2.11", "ue": "UE 2.11", "badge": "S3",
+  "shelf": "S3", "after": "pharmacologie",   // rangée sur le rayon juste après cette boîte
+  "color": "c1", "icon": "copie",
+  "families": [ { "id": "anticoag", "title": "Anticoagulants" } ],   // tableau « Ce que couvrent les sujets »
+  "papers": [
+    { "id": "p1", "title": "Partiel blanc n°1", "duration": "2 h", "sections": [
+      { "title": "Cardiologie", "fam": ["anticoag"], "parts": [
+        { "title": "Les AOD", "questions": [ … ] } ] },
+      { "title": "Calculs de doses", "intro": "Texte affiché avant les questions", "questions": [ … ] }
+    ] }
+  ]
+}
+```
+
+Les sections sont numérotées 1, 2, 3…, les parties 1.1, 1.2…, les questions a), b), c)… Une section peut avoir des parties (`parts`) ou directement des `questions`.
+
+Question écrite : la réponse est lue idée par idée (ligne, virgule, point-virgule) et chaque élément attendu retrouvé est coché.
+
+```json
+{ "prompt": "Citez 3 effets indésirables de l'énoxaparine (Lovenox).", "points": 0.5, "need": 3,
+  "items": [
+    { "t": "Hémorragie", "k": ["hemorrag", "saign"] },
+    { "t": "TIH", "k": ["tih", "thrombopeni", "baisse & plaquet"] },
+    { "t": "Douleur au point d'injection", "k": ["douleur & inject", "douleur & point"] },
+    { "t": "Hématome", "k": ["hematom"], "alt": true }
+  ],
+  "explain": "Correction affichée après la réponse.", "src": "Fiche · HBPM" }
+```
+
+- `need` : nombre d'éléments à citer (par défaut, tous les éléments non `alt`). Les points sont proportionnels aux éléments trouvés.
+- `alt` : réponse acceptée en plus, affichée seulement si l'étudiant l'a écrite.
+- `k`, les mots-clés (sans accents, en minuscules) : une racine de 4 lettres ou plus accepte la suite du mot (`hemorrag` → hémorragique) et une petite faute, jamais dans les 4 premières lettres (pour ne pas confondre hypo- et hyper-) ; un sigle de moins de 4 lettres doit être écrit tel quel (`tca`) ; `=mot` exige le mot exact (`=prednisone`, pour ne pas accepter prednisolone) ; `*olol` cherche une fin de mot ; `a & b` demande les deux dans la même idée ; `a & !b` demande a sans b (`amoxicil & !clavul`).
+- Si la détection se trompe, l'étudiant touche l'élément pour le cocher ou le décocher.
+
+Calcul :
+
+```json
+{ "type": "calc", "prompt": "…Quel débit programmer ?", "points": 0.5, "answer": 2, "unit": "mL/h", "tolerance": 0.05,
+  "steps": "Concentration : 25 000 ÷ 50 = 500 UI/mL.\nDébit : 1 000 ÷ 500 = **2 mL/h**." }
+```
+
 ## Thèmes et sons
 
 Quatorze thèmes, choisis avec le bouton **Thèmes** en haut à droite :
@@ -329,5 +383,7 @@ Le nombre de questions disponibles s'affiche à chaque choix, et les réglages s
 Rayon **Semestre 3** : Pharmacologie (UE 2.11), Processus obstructifs (UE 2.8), Processus infectieux (UE 2.5), Soins éducatifs et préventifs (UE 4.6, en construction : éducation thérapeutique pour l'instant). Rayon **Spécialisées** : Valeurs normales et Calculs de doses.
 
 La boîte Processus infectieux (UE 2.5) a été reconstruite le 02/12/2026 (526 questions, les anciennes ont été retirées) et suit les cours : fac de M. Poli (fièvre et examens, tuberculose) et de Mme Falchi (virus et infections virales, grippe et virus respiratoires, inflammation), puis IFSI : précautions standard et isolements, IAS et ISO, schémas du cœur, des poumons et de l'appareil digestif (`assets/schemas/coeur-anatomie.svg`, `poumons.svg`, `appareil-digestif.svg`), et une catégorie par pathologie au niveau de la synthèse du cours (définition, causes, complications majeures, examens et pourquoi, surveillance, traitement et pourquoi). Les identifiants sont en `25-<catégorie>-NN`. Les fiches de synthèse en PDF correspondantes sont sur le Mac, dans `Bureau/2.5/Fiches de synthèse`.
+
+La boîte **Partiels blancs** (UE 2.11, ajoutée le 08/12/2026) contient 8 sujets sur 20 points construits sur le plan du partiel blanc de pharmacologie (1. cardiologie en 3 parties, 2. une pathologie, 3. anti-inflammatoires, 4. infectiologie, 5. une question courte, 6. calculs de doses dont un débit au pousse-seringue, 7. PCA). Le sujet n°1 reprend les thèmes du blanc fait en cours. Les corrections suivent la fiche de révisions pharmaco S3 ; quand la fiche ne dit rien (signes cliniques de l'infection urinaire, règle des 5B…), la question l'indique sous la correction. Le mode d'action n'est jamais demandé.
 
 La boîte Pharmacologie (313 questions) reprend la fiche de révision pharmaco S3 (anticoagulants, antibiotiques, antiviraux et antifongiques, cardio, asthme et BPCO, digestif, anti-inflammatoires, urologie, vaccins), avec une large part sur les effets indésirables et la surveillance. 186 questions tirent leurs médicaments, leurs familles ou leurs propositions au sort à chaque partie. Les questions ajoutées le 30/11/2026 ont un `id` en `ph2-<catégorie>-NN`. Quelques questions vont au-delà de la fiche (statines, antifongiques, antiparasitaires, types de vaccins, relais héparine-AVK) : elles portent `"src": "complement"`. Les questions ont été rédigées à partir des repères usuels de la formation (référentiel 2009, numéros d'UE indicatifs). Elles doivent être relues par des étudiants ou des formateurs avant une diffusion large : certaines valeurs varient selon les laboratoires et les protocoles des services.

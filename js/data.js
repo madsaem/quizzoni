@@ -1,6 +1,7 @@
 // Chargement des quiz (dossier data/) et vérification des questions.
 import { getType } from './types/index.js';
 import { hash } from './utils.js';
+import { preparePartiels } from './partiels.js';
 
 let catalog = null;
 
@@ -64,17 +65,33 @@ export async function loadCatalog() {
     if (quiz.questions.length) quizzes.push(quiz);
   }
 
+  // partiels blancs : des sujets entiers, rangés comme une boîte sur un rayon
+  const partiels = [];
+  for (const id of index.partiels || []) {
+    let box;
+    try {
+      box = await fetchJSON(`data/partiels/${id}.json`);
+    } catch (e) {
+      problems.push(`Partiels « ${id} » introuvables ou mal écrits (${e.message}).`);
+      continue;
+    }
+    box.id = id;
+    box.kind = 'partiels';
+    if (preparePartiels(box, problems)) partiels.push(box);
+  }
+
   if (problems.length) {
     console.group(`Quizzoni : ${problems.length} problème(s) dans les questions`);
     problems.forEach((p) => console.warn(p));
     console.groupEnd();
   }
 
-  catalog = { shelves: index.shelves || [], quizzes, problems };
+  catalog = { shelves: index.shelves || [], quizzes, partiels, problems };
   return catalog;
 }
 
 export function getQuiz(id) { return catalog?.quizzes.find((q) => q.id === id) || null; }
+export function getPartiels(id) { return catalog?.partiels.find((p) => p.id === id) || null; }
 
 /** Une question par son identifiant. Si elle a changé de boîte, on la cherche dans les autres. */
 export function findQuestion(quizId, qid) {

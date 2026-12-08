@@ -12,6 +12,8 @@ import { fitBoxText } from './views/box.js';
 import { renderIntro } from './views/intro.js';
 import { renderPlay } from './views/play.js';
 import { renderResults } from './views/results.js';
+import { renderPartiels } from './views/partiels.js';
+import { renderCopie } from './views/copie.js';
 import { h } from './utils.js';
 
 const main = document.getElementById('main');
@@ -68,7 +70,11 @@ const routes = [
   [/^#\/quiz\/([\w-]+)$/, (m) => renderIntro(main, m[1])],
   [/^#\/play$/, () => renderPlay(main)],
   [/^#\/resultats$/, () => renderResults(main)],
+  [/^#\/partiels\/([\w-]+)$/, (m) => renderPartiels(main, m[1])],
+  [/^#\/partiels\/([\w-]+)\/([\w-]+)$/, (m) => renderCopie(main, m[1], m[2])],
 ];
+// pendant une partie ou un partiel blanc, la musique des thèmes se tait
+const QUIET = /^#\/(play|partiels\/[\w-]+\/[\w-]+)$/;
 
 function route() {
   if (!catalog) return;   // le démarrage appellera route() une fois les quiz chargés
@@ -81,7 +87,7 @@ function route() {
     topbar.dataset.hidden = String(hash === '#/play');
     setMood(null);
     // musique : ambiance sur les menus, silence en partie, fanfare aux résultats
-    if (hash === '#/play') music.quiet();
+    if (QUIET.test(hash)) music.quiet();
     else if (hash !== '#/resultats') { music.leaveOutcome(); music.menu(); }
     cleanup = found[1](hash.match(found[0]));
     if (hash !== '#/play') window.scrollTo(0, 0);
@@ -91,6 +97,7 @@ function route() {
 
 window.addEventListener('hashchange', route);
 document.addEventListener('progressreset', route);
+document.addEventListener('rerender', route);
 
 /* ------------------------------------------------------------- Démarrage */
 (async () => {
