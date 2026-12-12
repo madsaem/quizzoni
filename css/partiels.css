@@ -208,7 +208,7 @@
 .cp__n { margin-right: .5rem; font-variant-numeric: tabular-nums; color: var(--c, var(--brand)); }
 
 /* Questions */
-.cq-list { display: grid; gap: 1rem; margin-top: .9rem; }
+.cq-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: .9rem; }
 .cq {
   --st: var(--line);
   padding: .8rem .9rem .9rem;
@@ -223,6 +223,20 @@
 .cq__letter { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); color: var(--c, var(--brand)); }
 .cq__prompt { font-weight: 700; font-size: var(--t-lg); line-height: 1.35; }
 .cq__pts { white-space: nowrap; font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); }
+.cq__context {
+  margin: -.1rem 0 .7rem;
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border-left: 4px solid var(--ink-3);
+  font-size: var(--t-md); line-height: 1.5;
+}
+.cq__tablewrap { max-width: 100%; margin-top: .65rem; overflow-x: auto; }
+.cq__table { border-collapse: collapse; min-width: min(100%, 26rem); font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+.cq__table th, .cq__table td { padding: .35rem .7rem; border: 2px solid var(--line); text-align: left; }
+.cq__table thead th { background: var(--surface-2); font-size: var(--t-sm); text-transform: uppercase; letter-spacing: .03em; }
+.cq__table tbody th { font-weight: 700; }
+.cq__table td:empty { min-width: 5.5rem; }
+.cq__table td:empty::after { content: "…"; color: var(--ink-3); }
 
 .cq__text, .cq__work {
   display: block;
@@ -409,3 +423,123 @@
 [data-theme="contraste"] :is(.paper, .cq, .copie__result, .howto li, .cover) { border-color: #fff; background: #000; }
 [data-theme="contraste"] .cq__item { border-color: #fff; background: #000; color: #fff; }
 [data-theme="contraste"] .cq__item[aria-pressed="true"] { border-color: var(--good); }
+
+/* --------------------------------------------------------------------------
+   Étagère : les partiels blancs sont une pile de copies doubles, pas une boîte
+   -------------------------------------------------------------------------- */
+.box.box--paper {
+  --d: 14px;
+  --paper: #FDFCF6;
+  --paper-ink: #23252D;
+  --paper-edge: #D9D3C2;
+  --seyes: rgba(64, 104, 196, .2);
+  --margin: rgba(214, 52, 74, .55);
+  --grade: #D2232F;
+}
+.intro__stage .box.box--paper { --d: 18px; }
+.box--paper .sheet {
+  inset: 0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, transparent 26px, var(--margin) 26px 28px, transparent 28px),
+    repeating-linear-gradient(to bottom, transparent 0 7px, rgba(64, 104, 196, .07) 7px 8px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--seyes) 31px 32px);
+  color: var(--paper-ink);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1), 0 1px 3px rgba(0, 0, 0, .12);
+}
+/* feuilles du dessous, un peu de travers : elles s'écartent au survol */
+.box--paper .sheet--back { transition: transform .5s var(--ease-out); }
+.box--paper .sheet--b1 { transform: translateZ(-5px) translate(3px, -2px) rotate(2.2deg); }
+.box--paper .sheet--b2 { transform: translateZ(-10px) translate(-2px, 2px) rotate(-2.6deg); background-color: #F6F3E9; }
+@media (hover: hover) {
+  .box--paper:hover .sheet--b1 { transform: translateZ(-5px) translate(10px, -6px) rotate(5deg); }
+  .box--paper:hover .sheet--b2 { transform: translateZ(-10px) translate(-6px, 3px) rotate(-5deg); }
+}
+.box--paper .box__side {
+  background: repeating-linear-gradient(to right, var(--paper) 0 2px, var(--paper-edge) 2px 3px);
+}
+.box--paper .box__top {
+  background: repeating-linear-gradient(to bottom, var(--paper) 0 2px, var(--paper-edge) 2px 3px);
+}
+.box--paper:focus-visible .sheet:not(.sheet--back) { outline: 4px solid var(--focus); outline-offset: -4px; }
+
+.sheet__head {
+  display: flex; justify-content: space-between; gap: .5rem;
+  padding: .45rem .7rem .4rem 36px;
+  background: var(--c); color: var(--c-ink);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--t-xs);
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.sheet__stamp {
+  align-self: flex-start;
+  margin: .75rem 0 0 34px;
+  padding: .12rem .45rem .08rem;
+  border: 3px solid currentColor;
+  color: color-mix(in srgb, var(--c) 82%, #000);
+  font-family: var(--font-display); font-weight: 800; font-stretch: 85%;
+  font-size: 1.02rem; line-height: 1.05;
+  letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-5deg);
+  transform-origin: left center;
+  opacity: .92;
+  mix-blend-mode: multiply;
+}
+.sheet__content.box__content { gap: .3rem; padding: .55rem .7rem .6rem 36px; }
+.sheet__title.box__title {
+  color: var(--paper-ink);
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  padding-right: .3rem;
+  overflow-wrap: normal; word-break: normal; hyphens: manual;
+}
+.sheet__name {
+  display: flex; align-items: baseline; gap: .35rem;
+  max-width: 11rem;
+  font-size: .72rem; font-weight: 700; color: #6B7080;
+}
+.sheet__name i { flex: 1; border-bottom: 1.5px dotted #9AA0AE; }
+.sheet__dose {
+  margin-top: auto;
+  padding-right: 4.2rem;
+  font-weight: 700; font-size: var(--t-sm); line-height: 1.25;
+}
+.sheet__grade {
+  position: absolute; right: .55rem; bottom: .5rem; z-index: 1;
+  display: grid; place-items: center; align-content: center;
+  width: 3.7rem; height: 3.2rem;
+  border: 2.5px solid var(--grade);
+  border-radius: 52% 46% 50% 44% / 46% 54% 44% 52%;
+  color: var(--grade);
+  font-family: var(--font-display); font-weight: 800; font-stretch: 82%;
+  line-height: .9;
+  transform: rotate(-9deg);
+}
+.sheet__grade b { font-size: 1.2rem; }
+.sheet__grade small { font-size: .72rem; font-weight: 700; }
+.sheet__grade.is-empty { opacity: .35; border-style: dashed; }
+.intro__stage .sheet__grade { width: 4.6rem; height: 4rem; }
+.intro__stage .sheet__grade b { font-size: 1.5rem; }
+
+/* pince à dessin qui tient la pile */
+.sheet__clip {
+  position: absolute; left: 50%; top: -9px;
+  width: 52px; height: 20px;
+  transform: translateX(-50%) translateZ(4px);
+  background: linear-gradient(to bottom, #4A4E58, #16181D);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.box--paper .box__body::after {
+  /* les deux anses en fil de fer de la pince */
+  content: "";
+  position: absolute; left: 50%; top: -24px;
+  width: 36px; height: 18px;
+  transform: translateX(-50%) translateZ(5px) rotateX(35deg);
+  border: 3px solid #A7ADB8; border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  pointer-events: none;
+}
+/* polices manuscrites larges : le tampon reste dans la feuille */
+[data-theme="ifsi"] .sheet__stamp { letter-spacing: 0; font-size: .95rem; text-transform: none; }

@@ -1,6 +1,9 @@
 {
  "title": "Partiels blancs",
  "short": "Partiels 2.11",
+ "sheetTitle": "Pharmacologie",
+ "coverageNote": "Chaque famille de la fiche tombe au moins une fois sur l'ensemble des sujets. Les plus probables (anticoagulants, cardio, anti-inflammatoires, antibiotiques) reviennent souvent.",
+ "footer": "Les corrections suivent la fiche de révisions pharmaco S3 et le cours de l'UE 2.11. En cas de doute, c'est le cours qui fait foi.",
  "subtitle": "Pharmaco : sujets complets, corrigés sur la fiche",
  "ue": "UE 2.11",
  "subject": "Pharmacologie et thérapeutiques",

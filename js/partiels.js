@@ -114,18 +114,40 @@ export function detect(q, text) {
 
 /**
  * Le nombre retenu dans une réponse de calcul : celui qui est suivi de l'unité attendue
- * (« 3 ampoules soit 6 mL » → 6), sinon le dernier écrit.
+ * (« 3 ampoules soit 6 mL » → 6), sinon celui suivi d'une abréviation de l'unité
+ * (« 42 gttes/min » pour gouttes/min), sinon une autre unité convertie (« 1,2 g » pour
+ * 1 200 mg, avec "convert": {"g": 1000}), sinon le dernier écrit.
+ * « 1 200 mg » : l'espace des milliers est recollée.
  */
 function resultOf(q, raw) {
-  const text = String(raw ?? '').replace(/\s/g, ' ');
+  let text = String(raw ?? '').replace(/\s/g, ' ');
+  for (let i = 0; i < 2; i++) text = text.replace(/(^|[^\d.,])(\d{1,3}) (\d{3})(?![\d])/g, '$1$2$3');
   const nums = [...text.matchAll(/-?\d+(?:[.,]\d+)?/g)].map((m) => ({
     v: parseFloat(m[0].replace(',', '.')),
     after: text.slice(m.index + m[0].length).trim().toLowerCase(),
   })).filter((n) => Number.isFinite(n.v));
   if (!nums.length) return parseNumber(raw);
+  const last = (list) => list[list.length - 1].v;
   const unit = String(q.unit || '').toLowerCase();
-  const withUnit = unit ? nums.filter((n) => n.after.startsWith(unit) || (unit.length > 3 && n.after.startsWith(unit.slice(0, 3)))) : [];
-  return (withUnit.length ? withUnit[withUnit.length - 1] : nums[nums.length - 1]).v;
+  if (unit) {
+    const exact = nums.filter((n) => n.after.startsWith(unit));
+    if (exact.length) return last(exact);
+    // abréviation : même début (« amp » pour ampoules) ; pour un débit (« /min », « /h »), le « / » est exigé
+    const slash = unit.includes('/');
+    const loose = nums.filter((n) => {
+      const tok = n.after.split(' ')[0];
+      if (slash && !tok.includes('/')) return false;
+      return (unit.length > 3 && tok.startsWith(unit.slice(0, 3))) || (slash && tok[0] === unit[0]);
+    });
+    if (loose.length) return last(loose);
+  }
+  const conv = q.convert && typeof q.convert === 'object' ? Object.entries(q.convert) : [];
+  for (const [u, factor] of conv) {
+    const re = new RegExp(`^${u.toLowerCase().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![a-z])`);
+    const hits = nums.filter((n) => re.test(n.after));
+    if (hits.length) return Math.round(last(hits) * factor * 1e6) / 1e6;
+  }
+  return last(nums);
 }
 
 /** Le résultat d'un calcul est-il juste ? */
@@ -158,6 +180,7 @@ export function duration(sec) {
 
 /* ------------------------------------------------------------ Vérification */
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
 function prepareQuestion(q, at, problems) {
   if (!q || !q.prompt) { problems.push(`${at} : il manque "prompt".`); return false; }
@@ -182,13 +205,23 @@ function prepareQuestion(q, at, problems) {
 }
 
 /** Numérote et vérifie les questions d'un bloc (une section sans partie, ou une partie). */
-function prepareBlock(block, prefix, where, problems) {
+function prepareBlock(block, prefix, where, problems, counter) {
   block.questions = (Array.isArray(block.questions) ? block.questions : [])
     .filter((q, i) => prepareQuestion(q, `${where}, ${prefix} ${LETTERS[i] || i + 1})`, problems));
   block.questions.forEach((q, i) => {
-    q.letter = LETTERS[i] || String(i + 1);
-    q.key = `${prefix}.${q.letter}`;
-    q.label = `${prefix} ${q.letter})`;
+    if (counter) {
+      // Numérotation continue sur tout le sujet (Q1 à Q26), comme une copie d'IFSI
+      counter.n += 1;
+      q.letter = String(counter.n);
+      q.key = `q${counter.n}`;
+      q.label = `Q${counter.n}`;
+      q.mark = `${counter.n}.`;
+    } else {
+      q.letter = LETTERS[i] || String(i + 1);
+      q.key = `${prefix}.${q.letter}`;
+      q.label = `${prefix} ${q.letter})`;
+      q.mark = `${q.letter})`;
+    }
   });
   block.points = block.questions.reduce((a, q) => a + q.points, 0);
   return block.questions.length > 0;
@@ -207,18 +240,19 @@ export function preparePartiels(box, problems) {
     if (!p.id || ids.has(p.id)) { problems.push(`${where} : "id" manquant ou en double.`); return false; }
     ids.add(p.id);
     if (!Array.isArray(p.sections) || !p.sections.length) { problems.push(`${where} : il manque "sections".`); return false; }
+    const counter = p.numbering === 'continuous' ? { n: 0 } : null;
     p.sections = p.sections.filter((s, si) => {
-      s.n = String(si + 1);
+      s.n = counter ? ROMAN[si] || String(si + 1) : String(si + 1);
       if (Array.isArray(s.parts)) {
         s.parts = s.parts.filter((part, pi2) => {
           part.n = `${s.n}.${pi2 + 1}`;
-          return prepareBlock(part, part.n, where, problems);
+          return prepareBlock(part, part.n, where, problems, counter);
         });
         s.questions = s.parts.flatMap((part) => part.questions);
         s.points = s.parts.reduce((a, part) => a + part.points, 0);
         return s.parts.length > 0;
       }
-      return prepareBlock(s, s.n, where, problems);
+      return prepareBlock(s, s.n, where, problems, counter);
     });
     p.questions = p.sections.flatMap((s) => s.questions);
     p.total = p.questions.reduce((a, q) => a + q.points, 0);

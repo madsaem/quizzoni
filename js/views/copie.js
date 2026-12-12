@@ -108,6 +108,14 @@ export function renderCopie(root, boxId, paperId) {
     el.style.height = `${el.scrollHeight + 4}px`;
   }
 
+  /** Tableau d'énoncé (bilan biologique…) : la première ligne sert d'en-tête. */
+  function tableEl(rows) {
+    const [head, ...body] = rows;
+    return h('div', { class: 'cq__tablewrap' }, h('table', { class: 'cq__table' },
+      h('thead', {}, h('tr', {}, head.map((c) => h('th', { scope: 'col', html: md(c) })))),
+      h('tbody', {}, body.map((r) => h('tr', {}, r.map((c, i) => h(i ? 'td' : 'th', i ? { html: md(c) } : { scope: 'row', html: md(c) })))))));
+  }
+
   function questionEl(q) {
     const isCalc = q.type === 'calc';
     let field;
@@ -158,10 +166,12 @@ export function renderCopie(root, boxId, paperId) {
       : field;
 
     const li = h('li', { class: 'cq', id: `q-${q.key.replace(/\./g, '-')}` },
+      q.context ? h('p', { class: 'cq__context', html: md(q.context) }) : null,
       h('div', { class: 'cq__head' },
-        h('span', { class: 'cq__letter' }, `${q.letter})`),
+        h('span', { class: 'cq__letter' }, q.mark),
         h('p', { class: 'cq__prompt', html: md(q.prompt) }),
         h('span', { class: 'cq__pts' }, pts(q.points))),
+      Array.isArray(q.table) && q.table.length ? tableEl(q.table) : null,
       answerBox,
       h('div', { class: 'cq__actions' }, checkBtn, scoreEl),
       corr);

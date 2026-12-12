@@ -269,6 +269,10 @@ La boîte se déclare dans `data/catalog.json`, liste `partiels`, et vit dans `d
 
 Les sections sont numérotées 1, 2, 3…, les parties 1.1, 1.2…, les questions a), b), c)… Une section peut avoir des parties (`parts`) ou directement des `questions`.
 
+Format « situation clinique » (UE 2.5, comme la formative de l'IFSI) : `"numbering": "continuous"` sur le sujet numérote les sections I, II… et les questions 1 à N sur tout le sujet (clés de sauvegarde `q1`, `q2`…). Une question peut porter `"context"` (la suite de la situation, affichée juste avant elle : « À J5, … ») et `"table"` (un tableau, première ligne = en-tête ; une cellule vide affiche « … », à remplir sur la copie). Champs de la boîte : `sheetTitle` (titre écrit sur la pile de copies du rayon), `coverageNote` (texte au-dessus du tableau de couverture), `footer` (pied de page).
+
+Sur le rayon, une boîte de partiels n'est pas une boîte de médicament mais une pile de copies doubles (feuille à grands carreaux, tampon « Partiel blanc », meilleure note entourée en rouge), dessinée par `renderPaperStack` dans `js/views/box.js`.
+
 Question écrite : la réponse est lue idée par idée (ligne, virgule, point-virgule) et chaque élément attendu retrouvé est coché.
 
 ```json
@@ -293,6 +297,8 @@ Calcul :
 { "type": "calc", "prompt": "…Quel débit programmer ?", "points": 0.5, "answer": 2, "unit": "mL/h", "tolerance": 0.05,
   "steps": "Concentration : 25 000 ÷ 50 = 500 UI/mL.\nDébit : 1 000 ÷ 500 = **2 mL/h**." }
 ```
+
+Lecture du résultat : le nombre suivi de l'unité attendue (« 3 ampoules soit 6 mL » → 6), sinon celui suivi d'une abréviation (« 42 gttes/min » pour `gouttes/min` ; pour un débit, le « / » est exigé, donc le « 20 gouttes » d'une formule n'est pas pris), sinon un nombre écrit dans une autre unité si la question la déclare (`"convert": { "g": 1000 }` : « 1,2 g » vaut 1 200 mg), sinon le dernier nombre écrit. L'espace des milliers est recollée (« 1 200 mg »).
 
 ## Thèmes et sons
 
@@ -387,5 +393,7 @@ Rayon **Semestre 3** : Pharmacologie (UE 2.11), Processus obstructifs (UE 2.8), 
 La boîte Processus infectieux (UE 2.5) a été reconstruite le 02/12/2026 (526 questions, les anciennes ont été retirées) et suit les cours : fac de M. Poli (fièvre et examens, tuberculose) et de Mme Falchi (virus et infections virales, grippe et virus respiratoires, inflammation), puis IFSI : précautions standard et isolements, IAS et ISO, schémas du cœur, des poumons et de l'appareil digestif (`assets/schemas/coeur-anatomie.svg`, `poumons.svg`, `appareil-digestif.svg`), et une catégorie par pathologie au niveau de la synthèse du cours (définition, causes, complications majeures, examens et pourquoi, surveillance, traitement et pourquoi). Les identifiants sont en `25-<catégorie>-NN`. Les fiches de synthèse en PDF correspondantes sont sur le Mac, dans `Bureau/2.5/Fiches de synthèse`.
 
 La boîte **Partiels blancs** (UE 2.11, ajoutée le 08/12/2026) contient 8 sujets sur 20 points construits sur le plan du partiel blanc de pharmacologie (1. cardiologie en 3 parties, 2. une pathologie, 3. anti-inflammatoires, 4. infectiologie, 5. une question courte, 6. calculs de doses dont un débit au pousse-seringue, 7. PCA). Le sujet n°1 reprend les thèmes du blanc fait en cours. Les corrections suivent la fiche de révisions pharmaco S3 ; quand la fiche ne dit rien (signes cliniques de l'infection urinaire, règle des 5B…), la question l'indique sous la correction. Le mode d'action n'est jamais demandé.
+
+La boîte **Partiels blancs UE 2.5** (`partiels-ue25`, ajoutée le 12/12/2026) contient 10 sujets sur 20 points au format de la formative de Mme Guicheney : deux situations cliniques qui avancent dans le temps, environ 25 questions numérotées (hypothèses, signes à relever, examens argumentés, bilan biologique en tableau à interpréter avec les normes, surveillances, isolements, 2 ou 3 calculs de dose et de débit). Le sujet n°1 est la formative elle-même, corrigée sur le cours. Les notions de la fac (M. Poli, Mme Falchi, tutorat) sont posées dans les situations. Corrections : cours de Mme Guicheney, fiches de synthèse UE 2.5, cours de la fac ; ce qui en sort est signalé sous la question.
 
 La boîte Pharmacologie (313 questions) reprend la fiche de révision pharmaco S3 (anticoagulants, antibiotiques, antiviraux et antifongiques, cardio, asthme et BPCO, digestif, anti-inflammatoires, urologie, vaccins), avec une large part sur les effets indésirables et la surveillance. 186 questions tirent leurs médicaments, leurs familles ou leurs propositions au sort à chaque partie. Les questions ajoutées le 30/11/2026 ont un `id` en `ph2-<catégorie>-NN`. Quelques questions vont au-delà de la fiche (statines, antifongiques, antiparasitaires, types de vaccins, relais héparine-AVK) : elles portent `"src": "complement"`. Les questions ont été rédigées à partir des repères usuels de la formation (référentiel 2009, numéros d'UE indicatifs). Elles doivent être relues par des étudiants ou des formateurs avant une diffusion large : certaines valeurs varient selon les laboratoires et les protocoles des services.

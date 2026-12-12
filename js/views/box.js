@@ -54,9 +54,56 @@ export function fitBoxText(root = document) {
   });
 }
 
+/**
+ * Partiels blancs : pas une boîte de médicament mais une pile de copies doubles
+ * (feuille à grands carreaux, marge rouge, tampon « Partiel blanc », note entourée).
+ */
+function renderPaperStack(quiz, { href, sticker }) {
+  const best = bestNote(quiz, store.progressFor);
+  const n = quiz.papers.length;
+  const dose = `${n} sujet${n > 1 ? 's' : ''} complet${n > 1 ? 's' : ''}`;
+  const isNew = sticker && best == null && !store.isSeen(quiz.id);
+  const tag = href ? 'a' : 'div';
+  const duration = quiz.papers[0]?.duration || '';
+
+  const front = h('div', { class: 'box__face sheet' },
+    h('div', { class: 'sheet__head' }, h('span', {}, quiz.ue || ''), h('span', {}, quiz.badge || '')),
+    h('div', { class: 'sheet__stamp' }, 'Partiel blanc'),
+    h('div', { class: 'box__content sheet__content' },
+      h('h3', { class: 'box__title sheet__title' }, quiz.sheetTitle || quiz.subject || quiz.title),
+      h('p', { class: 'sheet__name' }, h('span', {}, 'Nom :'), h('i', {})),
+      h('p', { class: 'sheet__dose' }, `${dose}${duration ? ` · ${duration}` : ''}`)),
+    h('div', { class: `sheet__grade${best == null ? ' is-empty' : ''}`, 'aria-hidden': 'true' },
+      h('b', {}, best == null ? '' : fmt(best)), h('small', {}, '/20')),
+    quiz.wip ? h('div', { class: 'box__wip', 'aria-hidden': 'true' }, h('span', {}, 'En construction')) : null);
+
+  const body = h('div', { class: 'box__body' },
+    h('div', { class: 'box__face sheet sheet--back sheet--b2', 'aria-hidden': 'true' }),
+    h('div', { class: 'box__face sheet sheet--back sheet--b1', 'aria-hidden': 'true' }),
+    front,
+    h('div', { class: 'box__face box__side', 'aria-hidden': 'true' }),
+    h('div', { class: 'box__face box__top', 'aria-hidden': 'true' }),
+    h('div', { class: 'sheet__clip', 'aria-hidden': 'true' }),
+    isNew ? h('div', {
+      class: 'sticker',
+      style: { clipPath: starburst(), transform: 'translateZ(6px) rotate(-14deg)' },
+      'aria-hidden': 'true',
+    }, 'Nouveau') : null);
+
+  const record = best == null ? ' Pas encore fait.' : ` Meilleure note : ${fmt(best)} sur 20.`;
+  const label = `${quiz.title}${quiz.ue ? `, ${quiz.ue}` : ''}. ${dose}.${record}`;
+  return h(tag, {
+    class: 'box box--paper',
+    href,
+    style: quizColorVars(quiz),
+    'aria-label': href ? label : null,
+  }, body, h('div', { class: 'box__shadow', 'aria-hidden': 'true' }));
+}
+
 export function renderBox(quiz, { href = null, sticker = true } = {}) {
   // une boîte de partiels blancs contient des sujets, notés sur 20
   const isPartiels = quiz.kind === 'partiels';
+  if (isPartiels) return renderPaperStack(quiz, { href, sticker });
   const best = isPartiels ? bestNote(quiz, store.progressFor) : null;
   const prog = isPartiels ? (best != null ? { best } : null) : store.progressFor(quiz.id);
   const n = isPartiels ? quiz.papers.length : quiz.questions.length;

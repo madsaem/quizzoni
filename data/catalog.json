@@ -16,6 +16,7 @@
     "calculs-de-doses"
   ],
   "partiels": [
-    "partiels-pharmaco"
+    "partiels-pharmaco",
+    "partiels-ue25"
   ]
 }

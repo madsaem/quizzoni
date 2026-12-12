@@ -168,7 +168,7 @@ export function renderPartiels(root, id) {
     cover = h('section', { class: 'notice__block' },
       h('div', { class: 'block-head' }, h('h2', {}, 'Ce que couvrent les sujets'), coverBtn),
       h('p', { class: 'notice__hint', style: { marginTop: 0, marginBottom: '.7rem' } },
-        'Chaque famille de la fiche tombe au moins une fois sur l\'ensemble des sujets. Les plus probables (anticoagulants, cardio, anti-inflammatoires, antibiotiques) reviennent souvent.'),
+        box.coverageNote || 'Chaque thème tombe au moins une fois sur l\'ensemble des sujets.'),
       table);
   }
 
@@ -180,7 +180,7 @@ export function renderPartiels(root, id) {
       h('h2', {}, 'Comment ça marche'),
       h('ol', { class: 'howto', role: 'list' },
         h('li', {}, h('b', {}, 'Lance un sujet, ou tire-le au sort. '), 'Il s\'ouvre en plein écran, comme le jour du partiel. Le contenu des sujets reste caché ici, sauf si tu cliques sur l\'œil.'),
-        h('li', {}, h('b', {}, 'Réponds comme sur ta copie. '), 'Une idée par ligne : les questions demandent 2 à 5 éléments.'),
+        h('li', {}, h('b', {}, 'Réponds comme sur ta copie. '), 'Une idée par ligne : la zone de réponse indique combien d\'éléments sont attendus.'),
         h('li', {}, h('b', {}, 'Corrige au fil de l\'eau ou rends la copie à la fin. '), 'Chaque élément attendu que tu as écrit est coché tout seul ; si tu l\'avais écrit autrement, touche-le pour le cocher. Ta note sur 20 suit.'),
         h('li', {}, h('b', {}, 'Ta copie est gardée. '), 'Tu peux quitter et revenir : tes réponses t\'attendent.'))),
     h('section', { class: 'notice__block' },
@@ -191,10 +191,10 @@ export function renderPartiels(root, id) {
     box.source ? h('p', { class: 'notice__hint' }, box.source) : null);
 
   const layout = h('div', { class: 'intro intro--partiels', style: quizColorVars(box) },
-    h('div', {}, spinStage(box), h('p', { class: 'intro__hint' }, 'Fais tourner la boîte')),
+    h('div', {}, spinStage(box), h('p', { class: 'intro__hint' }, 'Fais tourner la pile de copies')),
     notice);
 
   root.replaceChildren(h('div', { class: 'wrap view' }, back, layout,
-    h('footer', { class: 'site-footer' }, h('p', {}, 'Les corrections suivent la fiche de révisions pharmaco S3 et le cours de l\'UE 2.11. En cas de doute, c\'est le cours qui fait foi.'))));
+    h('footer', { class: 'site-footer' }, h('p', {}, box.footer || 'En cas de doute, c\'est le cours qui fait foi.'))));
   fitBoxText(root);
 }
